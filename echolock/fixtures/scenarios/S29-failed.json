@@ -1,6 +1,6 @@
 {
   "id": "S29",
-  "title": "Multi-requirement end-to-end test plus an errored test in another origin",
+  "title": "Multi-requirement end-to-end test plus an errored test in another origin (v2: the errored test blocks PAY-1)",
   "category": "failed",
   "attachments": [
     {
@@ -44,20 +44,19 @@
   ],
   "expected": {
     "baseline": {
-      "PAY-1": "PASS",
+      "PAY-1": "FAIL",
       "PAY-2": "PASS",
       "PAY-3": "PASS"
     },
     "origins": 2,
     "maxBlast": {
-      "count": 3,
-      "denominator": 3
+      "count": 2,
+      "denominator": 2
     },
     "resilience": 0,
     "withdraw": {
       "ci:demo#r1": {
         "toFail": [
-          "PAY-1",
           "PAY-2",
           "PAY-3"
         ],
@@ -67,7 +66,6 @@
     "findings": [
       "FAILED_EVIDENCE|att:PAY-10/20002#auth.session",
       "CRITICAL_ORIGIN|origin:ci:demo#r1",
-      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
       "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
       "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
     ]

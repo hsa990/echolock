@@ -10,9 +10,14 @@ Status vocabulary for every test in the validation report: **PASS** (executed, m
 3. The Forge adapter and resolver (`src/adapters`, `src/resolver`): Jira request handling, pagination, budgets, error mapping.
 4. The live Forge integration on a Jira Cloud development site (BLOCKED until the Forge CLI is authenticated).
 
-## 2. Policy v1 (the rules the fixtures encode)
+## 2. Policy v2 (the rules the fixtures encode)
 
-Policy id `positive-evidence/v1`: *a requirement is supported when at least one usable evidence unit references it.*
+Policy id `fail-dominant/v2`: *a requirement is supported when at least one usable evidence unit references it
+**and no failing evidence at the target revision references it**.*
+
+History: Phase 0 started with `positive-evidence/v1` (usable support only). Real scenario G showed v1 reporting PASS
+for a requirement while one of its mapped tests failed, so v2 was adopted on 2026-12-16 (see VALIDATION_REPORT §5).
+The v2 fixture changes were committed before the engine change.
 
 ### 2.1 Evidence unit state (first matching rule wins)
 
@@ -50,6 +55,18 @@ For each requirement in scope, over units not withdrawn:
 2. else any uncertain unit → **UNKNOWN**;
 3. else scan incomplete → **UNKNOWN**;
 4. else → **FAIL**.
+
+Then the **failure ceiling** (v2), computed once over the baseline evidence set and held fixed during withdrawal:
+- **FAIL ceiling** — some `failed`/`error` unit referencing the requirement has a resolved origin, consistent
+  metadata and the target revision, and is not part of a result conflict. Status becomes FAIL (reason `FAILING_EVIDENCE`).
+- **UNKNOWN ceiling** — otherwise, some `failed`/`error` unit referencing the requirement is uncertain (result
+  conflict, unresolved provenance, unchecked revision or contradictory metadata). Status is at most UNKNOWN
+  (reason `POSSIBLE_FAILING_EVIDENCE`).
+- Failures at another revision (stale) and skipped tests set no ceiling.
+
+Final status = the lower of (steps 1–4 over live units, ceiling) in the order FAIL < UNKNOWN < PASS. Both parts can
+only fall when units are withdrawn, so origin withdrawal stays monotone. Withdrawing the origin that produced a
+failure does not hide the failure.
 
 The scan is incomplete if the adapter says so **or** any in-scope attachment has a non-`ok` fetch status other
 than `too_large` (the engine does not trust an inconsistent access report). Rejected inputs (invalid or

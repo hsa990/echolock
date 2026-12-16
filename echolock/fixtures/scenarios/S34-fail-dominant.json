@@ -1,0 +1,104 @@
+{
+  "id": "S34",
+  "title": "v2: withdrawing the origin that failed does not hide the failure",
+  "category": "fail-dominant",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "audit.chain",
+            "failed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r2",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ],
+          [
+            "pay.validate",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ],
+          [
+            "audit.log",
+            "passed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20003",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r3",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ],
+          [
+            "pay.validate",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "FAIL"
+    },
+    "origins": 3,
+    "maxBlast": {
+      "count": 0,
+      "denominator": 2
+    },
+    "resilience": 100,
+    "withdraw": {
+      "ci:demo#r1": {
+        "toFail": [],
+        "toUnknown": []
+      }
+    },
+    "findings": [
+      "FAILED_EVIDENCE|att:PAY-10/20001#audit.chain"
+    ]
+  }
+}

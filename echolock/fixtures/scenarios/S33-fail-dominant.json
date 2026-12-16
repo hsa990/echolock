@@ -1,0 +1,65 @@
+{
+  "id": "S33",
+  "title": "v2: passing and failing tests for one requirement in one execution (scenario G pattern)",
+  "category": "fail-dominant",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ],
+          [
+            "pay.validate",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ],
+          [
+            "audit.entry",
+            "failed",
+            [
+              "PAY-3"
+            ]
+          ],
+          [
+            "audit.chain",
+            "passed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "FAIL"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 2,
+      "denominator": 2
+    },
+    "resilience": 0,
+    "findings": [
+      "FAILED_EVIDENCE|att:PAY-10/20001#audit.entry",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2"
+    ]
+  }
+}

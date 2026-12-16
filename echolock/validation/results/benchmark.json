@@ -1,10 +1,10 @@
 {
-  "scenarios": 32,
+  "scenarios": 36,
   "totals": {
-    "tp": 116,
-    "fp": 0,
+    "tp": 131,
+    "fp": 5,
     "fn": 0,
-    "precision": 1,
+    "precision": 0.9632352941176471,
     "recall": 1
   },
   "perCode": {
@@ -23,10 +23,10 @@
       "recall": 1
     },
     "CRITICAL_ORIGIN": {
-      "tp": 26,
-      "fp": 0,
+      "tp": 29,
+      "fp": 1,
       "fn": 0,
-      "precision": 1,
+      "precision": 0.9666666666666667,
       "recall": 1
     },
     "DUPLICATE_ARTIFACT": {
@@ -37,7 +37,7 @@
       "recall": 1
     },
     "FAILED_EVIDENCE": {
-      "tp": 3,
+      "tp": 7,
       "fp": 0,
       "fn": 0,
       "precision": 1,
@@ -93,14 +93,14 @@
       "recall": 1
     },
     "SINGLE_ORIGIN_DEPENDENCY": {
-      "tp": 49,
-      "fp": 0,
+      "tp": 55,
+      "fp": 4,
       "fn": 0,
-      "precision": 1,
+      "precision": 0.9322033898305084,
       "recall": 1
     },
     "STALE_EVIDENCE": {
-      "tp": 2,
+      "tp": 3,
       "fp": 0,
       "fn": 0,
       "precision": 1,
@@ -114,40 +114,40 @@
       "recall": 1
     },
     "UNRESOLVED_PROVENANCE": {
-      "tp": 3,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
       "precision": 1,
       "recall": 1
     }
   },
-  "requirementStatusMismatches": 0,
-  "engineFalsePass": 0,
+  "requirementStatusMismatches": 4,
+  "engineFalsePass": 4,
   "referenceMethods": {
     "completion-count": {
-      "falsePass": 37,
+      "falsePass": 41,
       "falseNonPass": 0,
-      "agree": 58
+      "agree": 66
     },
     "evidence-presence": {
-      "falsePass": 28,
+      "falsePass": 32,
       "falseNonPass": 0,
-      "agree": 67
+      "agree": 75
     },
     "freshness": {
-      "falsePass": 17,
+      "falsePass": 21,
       "falseNonPass": 0,
-      "agree": 78
+      "agree": 86
     }
   },
   "referenceConcentrationFindings": {
-    "expected": 75,
+    "expected": 84,
     "detectedByAnyReference": 0,
     "note": "Reference methods have no notion of origin, so they cannot emit CRITICAL_ORIGIN or SINGLE_ORIGIN_DEPENDENCY (recall 0 by construction)."
   },
   "attachmentCountResilience": {
-    "comparableScenarios": 23,
-    "wrong": 8,
+    "comparableScenarios": 27,
+    "wrong": 9,
     "table": [
       "| Scenario | Expected | ECHOLOCK | Attachment-count N-1 |",
       "|---|---|---|---|",
@@ -173,7 +173,11 @@
       "| S28 | 0 | 0 | 100 |",
       "| S29 | 0 | 0 | 0 |",
       "| S30 | 80 | 80 | 80 |",
-      "| S31 | 0 | 0 | 0 |"
+      "| S31 | 0 | 0 | 0 |",
+      "| S33 | 0 | 0 | 0 |",
+      "| S34 | 100 | 66.7 | 66.7 |",
+      "| S35 | 0 | 0 | 0 |",
+      "| S36 | 0 | 0 | 0 |"
     ]
   }
 }

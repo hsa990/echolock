@@ -87,3 +87,15 @@ describe('no false PASS', () => {
     }
   });
 });
+
+describe('policy v2: failing evidence dominates', () => {
+  it('no requirement is PASS while a consistent failing unit at the target references it (400 random scenarios, every withdrawal)', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const a = analyze(randomScenario(seed), nodeHasher);
+      const failing = (key: string) =>
+        a.units.some((u) => u.requirements.includes(key) && (u.result === 'failed' || u.result === 'error') && u.revision === 'a'.repeat(40) && u.originKeys.length > 0 && u.state.kind === 'not_usable');
+      for (const r of a.baseline.requirements) if (failing(r.key)) expect(r.status, `seed ${seed} ${r.key}`).toBe('FAIL');
+      for (const w of a.withdrawals) for (const r of w.after) if (failing(r.key)) expect(r.status, `seed ${seed} ${w.originKey} ${r.key}`).toBe('FAIL');
+    }
+  });
+});
