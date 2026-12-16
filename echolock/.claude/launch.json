@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "echolock-ui-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "static/validation-ui/vite.config.ts", "--mode", "preview-local", "--strictPort"],
+      "port": 5178
+    }
+  ]
+}

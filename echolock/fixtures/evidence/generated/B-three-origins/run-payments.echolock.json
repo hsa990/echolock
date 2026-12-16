@@ -1,6 +1,6 @@
 {
   "schemaVersion": "echolock.evidence/v1",
-  "manifestId": "0355ff9f-4814-4a03-9bea-20c2bbb94789",
+  "manifestId": "3a97944a-fa43-469d-9379-611ac98aebea",
   "environment": "controlled-test",
   "producer": {
     "namespace": "local:echolock-demo/payment-service",
@@ -8,66 +8,66 @@
     "toolVersion": "0.1.0"
   },
   "execution": {
-    "id": "9346a89d-e56b-4192-a1d8-a07c6a966cb4",
+    "id": "236d85ff-c2ae-4d9d-b508-c82775314835",
     "originType": "local-run",
     "provenanceStatus": "declared",
-    "startedAt": "2026-12-16T00:45:24.840Z",
-    "finishedAt": "2026-12-16T00:45:24.955Z"
+    "startedAt": "2026-12-16T00:54:22.685Z",
+    "finishedAt": "2026-12-16T00:54:22.784Z"
   },
   "subject": {
     "repository": "echolock/demo/payment-service",
-    "revision": "5e778ba8047b0fca9c7466d8541f512396cb1850"
+    "revision": "803c8743c1d676dba88a1e843a85dad93e8dcca5"
   },
   "sourceArtifact": {
     "name": "node-test-events.jsonl",
-    "digest": "sha256:e48cbc26c97ea903794b2d87138136576c9751333768ecbca0b816143726d238"
+    "digest": "sha256:0c29c10d2439d2fec1a9185f6a5a5e13af17c7bfef62f5e0b5d4de0eb3ea8b5a"
   },
   "records": [
     {
-      "evidenceId": "9346a89d-001",
+      "evidenceId": "236d85ff-001",
       "testId": "payments.test.js::payments: a valid payment is accepted",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:24.947Z",
+      "executedAt": "2026-12-16T00:54:22.777Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 1
     },
     {
-      "evidenceId": "9346a89d-002",
+      "evidenceId": "236d85ff-002",
       "testId": "payments.test.js::payments: fractional amounts are rejected, not rounded",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:24.948Z",
+      "executedAt": "2026-12-16T00:54:22.778Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "9346a89d-003",
+      "evidenceId": "236d85ff-003",
       "testId": "payments.test.js::payments: zero, negative and over-limit amounts are rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:24.948Z",
+      "executedAt": "2026-12-16T00:54:22.778Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "9346a89d-004",
+      "evidenceId": "236d85ff-004",
       "testId": "payments.test.js::payments: unsupported currency and bad references are rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:24.948Z",
+      "executedAt": "2026-12-16T00:54:22.778Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "9346a89d-005",
+      "evidenceId": "236d85ff-005",
       "testId": "payments.test.js::payments: a missing body is rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:24.948Z",
+      "executedAt": "2026-12-16T00:54:22.779Z",
       "requirements": [
         "PAY-2"
       ],

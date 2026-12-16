@@ -2,7 +2,7 @@
   "scenario": "A-single-origin",
   "description": "One execution source supports all three requirements.",
   "environment": "controlled-test",
-  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "targetRevision": "803c8743c1d676dba88a1e843a85dad93e8dcca5",
   "requirements": [
     "PAY-1",
     "PAY-2",

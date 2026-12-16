@@ -1,3 +1,5 @@
+import { relative } from 'node:path';
+
 /** node:test custom reporter: one JSON line per finished test (suites excluded), with a UTC timestamp. */
 export default async function* collect(source) {
   for await (const event of source) {
@@ -7,7 +9,7 @@ export default async function* collect(source) {
     yield JSON.stringify({
       event: event.type,
       name: d.name,
-      file: d.file ?? null,
+      file: d.file ? relative(process.cwd(), d.file) : null, // relative: no local paths in evidence
       nesting: d.nesting,
       skip: Boolean(d.skip),
       todo: Boolean(d.todo),
