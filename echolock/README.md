@@ -21,7 +21,7 @@ src/resolver/                Forge resolver (context-only tenancy) + testable co
 static/validation-ui/        Custom UI (React); `--mode preview-local` runs the engine in-browser on demo evidence
 demo/payment-service/        harmless demo service with real node:test suites (controlled test environment)
 demo/evidence-generator/     runs the suites, writes manifests; builds scenarios A–H
-fixtures/scenarios/          32 predefined benchmark scenarios (expectations written before the engine)
+fixtures/scenarios/          36 predefined benchmark scenarios (expectations written before the engine)
 fixtures/evidence/generated/ manifests + raw runner events from real executions (A–H)
 tests/                       unit, integration, security, performance, benchmark
 validation/                  RESEARCH, ARCHITECTURE, THREAT_MODEL, TEST_PLAN, VALIDATION_REPORT, DECISION, results/

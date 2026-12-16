@@ -8,3 +8,19 @@ dist/
 echolock/static/validation-ui/build/
 echolock/demo/evidence-generator/out/
 echolock/static/validation-ui/build-preview/
+!.env.example
+
+# Credentials and keys
+*.pem
+*.key
+*.p12
+.npmrc
+
+# Real Jira evidence or exports must never be committed (controlled demo evidence lives in echolock/fixtures/)
+private-evidence/
+jira-exports/
+*.har
+
+# Editors
+.vscode/
+.idea/

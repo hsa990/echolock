@@ -1,0 +1,41 @@
+# Mirrors the ownership table in AGENTS.md (that table wins on conflict). Last matching pattern takes precedence.
+# Default: anything not listed below is shared.
+*                                             @hsa990 @it3x
+
+# Hisham Albaiti: engine, architecture, Forge, Jira integration, UI, security, Rovo, deployment, tooling
+/echolock/src/                                @hsa990
+/echolock/manifest.yml                        @hsa990
+/echolock/static/                             @hsa990
+/echolock/tests/unit/                         @hsa990
+/echolock/tests/security/                     @hsa990
+/echolock/tests/performance/                  @hsa990
+/echolock/package.json                        @hsa990
+/echolock/package-lock.json                   @hsa990
+/echolock/tsconfig.json                       @hsa990
+/echolock/vitest.config.ts                    @hsa990
+/.github/workflows/                           @hsa990
+/echolock/validation/ARCHITECTURE.md          @hsa990
+/echolock/validation/THREAT_MODEL.md          @hsa990
+
+# Riyadh Barnawi: acceptance testing, demo and evidence tooling, competitors, benchmark, docs, submission
+/echolock/tests/integration/                  @it3x
+/echolock/fixtures/                           @it3x
+/echolock/demo/                               @it3x
+/echolock/tests/benchmark/                    @it3x
+/echolock/validation/results/                 @it3x
+/echolock/validation/research/COMPETITORS.md  @it3x
+/echolock/README.md                           @it3x
+/docs/                                        @it3x
+/submission/                                  @it3x
+
+# Shared: changes need both
+/AGENTS.md                                    @hsa990 @it3x
+/CLAUDE.md                                    @hsa990 @it3x
+/CONTRIBUTING.md                              @hsa990 @it3x
+/.github/CODEOWNERS                           @hsa990 @it3x
+/echolock/tests/support/                      @hsa990 @it3x
+/echolock/validation/TEST_PLAN.md             @hsa990 @it3x
+/echolock/validation/VALIDATION_REPORT.md     @hsa990 @it3x
+/echolock/validation/DECISION.md              @hsa990 @it3x
+/echolock/validation/RESEARCH.md              @hsa990 @it3x
+/echolock/validation/research/FORGE_DOCS_REVIEW.md @hsa990 @it3x
