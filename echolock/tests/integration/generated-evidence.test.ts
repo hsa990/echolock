@@ -76,12 +76,14 @@ describe.skipIf(!available)('real generated evidence (scenarios A–H)', () => {
     expect(a.resilience.n1ResiliencePercent).toBe(0);
     expect(a.remediation.find((r) => r.requirement === 'PAY-3')!.action).toBe('RERUN_AT_TARGET_REVISION');
   });
-  it('G: real failing audit test is reported; policy v1 still passes PAY-3 via the other audit tests (known policy defect)', () => {
+  it('G: real failing audit test blocks PAY-3 even though two other audit tests passed (policy v2)', () => {
     const a = analyze(load('G').input, nodeHasher);
     const failed = a.findings.filter((f) => f.code === 'FAILED_EVIDENCE');
     expect(failed).toHaveLength(1);
     expect(failed[0]!.target).toMatch(/#audit\.test\.js::audit: every payment decision/);
-    expect(statuses(a)).toEqual(ALL_PASS); // positive-evidence/v1 — see VALIDATION_REPORT "policy defect"
+    expect(statuses(a)).toEqual({ 'PAY-1': 'PASS', 'PAY-2': 'PASS', 'PAY-3': 'FAIL' });
+    expect(a.baseline.requirements.find((r) => r.key === 'PAY-3')!.reasons).toContain('FAILING_EVIDENCE');
+    expect(a.remediation.find((r) => r.requirement === 'PAY-3')!.action).toBe('FIX_FAILING_TEST');
   });
   it('H: missing execution ID stays UNKNOWN; conflicting origins are conservatively merged', () => {
     const a = analyze(load('H').input, nodeHasher);

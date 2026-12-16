@@ -1,0 +1,66 @@
+{
+  "id": "S36",
+  "title": "v2: a failure at an older revision does not block the current revision",
+  "category": "fail-dominant",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3"
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r2",
+        "rev": "B",
+        "records": [
+          [
+            "audit.log",
+            "failed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 2,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "withdraw": {
+      "ci:demo#r1": {
+        "toFail": [
+          "PAY-1",
+          "PAY-2",
+          "PAY-3"
+        ],
+        "toUnknown": []
+      }
+    },
+    "findings": [
+      "STALE_EVIDENCE|att:PAY-10/20002",
+      "FAILED_EVIDENCE|att:PAY-10/20002#audit.log",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}

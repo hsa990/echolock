@@ -1,16 +1,16 @@
 {
   "node": "v26.14.0",
   "platform": "darwin-arm64",
-  "measuredAt": "2026-12-16T00:58:17.499Z",
+  "measuredAt": "2026-12-16T01:02:07.737Z",
   "target_100x500": {
-    "medianMs": 15,
-    "maxMs": 30.9,
+    "medianMs": 32.2,
+    "maxMs": 111.2,
     "origins": 10,
     "units": 500
   },
   "stress_1000x20000": {
-    "medianMs": 628.6,
-    "maxMs": 1305.1,
+    "medianMs": 1028.1,
+    "maxMs": 1784.1,
     "origins": 50,
     "units": 20000
   }
