@@ -1,63 +1,52 @@
 
  RUN  v3.2.7 ~/Desktop/CODEGEIST/echolock
 
- ✓ tests/unit/sha256.test.ts > preview SHA-256 > matches node:crypto on edge lengths and random inputs 42ms
- ✓ tests/benchmark/benchmark.test.ts > benchmark > precision and recall per finding code ≥ 95 %, zero false PASS 37ms
- ✓ tests/unit/safe-json-schema.test.ts > safe JSON > rejects invalid UTF-8 instead of replacing it 2ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > A: one execution → 3/3 supported, worst withdrawal 3/3, resilience 0 % 9ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > B: three executions → worst withdrawal 1/3, resilience 66.7 % 2ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > C: two full executions → worst withdrawal 0/3, resilience 100 % 2ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > D: identical copy gives no extra credit 1ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > E: different artifacts from one execution are one origin 1ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > F: audit evidence only at the previous revision → PAY-3 FAIL (stale) 1ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > G: real failing audit test is reported; policy v1 still passes PAY-3 via the other audit tests (known policy defect) 1ms
+ ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > H: missing execution ID stays UNKNOWN; conflicting origins are conservatively merged 2ms
+ ✓ tests/benchmark/benchmark.test.ts > benchmark > precision and recall per finding code ≥ 95 %, zero false PASS 21ms
+ ✓ tests/unit/safe-json-schema.test.ts > safe JSON > rejects invalid UTF-8 instead of replacing it 1ms
  ✓ tests/unit/safe-json-schema.test.ts > safe JSON > strips a UTF-8 BOM 1ms
- ✓ tests/unit/safe-json-schema.test.ts > safe JSON > rejects prototype keys at any depth 1ms
+ ✓ tests/unit/safe-json-schema.test.ts > safe JSON > rejects prototype keys at any depth 0ms
  ✓ tests/unit/safe-json-schema.test.ts > safe JSON > measures nesting without counting brackets inside strings 0ms
  ✓ tests/unit/safe-json-schema.test.ts > safe JSON > rejects deep nesting before parsing 0ms
- ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > accepts a valid manifest 3ms
+ ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > accepts a valid manifest 2ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects unknown fields (strict) 1ms
- ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects unknown fields in nested objects 1ms
+ ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects unknown fields in nested objects 0ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects abbreviated revisions 0ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects non-UTC timestamps 0ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects requirement identifiers that are not Jira keys 0ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects markup in identifiers 0ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects unknown result values 0ms
- ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects empty record lists and too many records 45ms
- ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects over-long strings 1ms
+ ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects empty record lists and too many records 27ms
+ ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > rejects over-long strings 0ms
  ✓ tests/unit/safe-json-schema.test.ts > manifest schema v1 > accepts explicit null origin fields (unknown provenance is representable) 0ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > real scenario B evidence → 66.7 % resilience, minimal requests 13ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > follows nextPageToken across pages 9ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > real scenario B evidence → 66.7 % resilience, minimal requests 16ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > follows nextPageToken across pages 4ms
  ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > page cap reached → incomplete, never complete 1ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 401 → unauthorized, scan incomplete, no FAIL 11ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 403 → forbidden, scan incomplete, no FAIL 3ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 404 → not_found, scan incomplete, no FAIL 2ms
- ✓ tests/performance/engine-perf.test.ts > local engine performance > 100 requirements × 500 records (10 origins) < 1 s 255ms
- ✓ tests/security/engine-security.test.ts > untrusted attachment handling > prototype pollution payloads are rejected and do not pollute 4ms
- ✓ tests/security/engine-security.test.ts > untrusted attachment handling > deeply nested input is rejected quickly without a stack overflow 7ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 401 → unauthorized, scan incomplete, no FAIL 3ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 403 → forbidden, scan incomplete, no FAIL 2ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 404 → not_found, scan incomplete, no FAIL 1ms
+ ✓ tests/performance/engine-perf.test.ts > local engine performance > 100 requirements × 500 records (10 origins) < 1 s 121ms
+ ✓ tests/unit/sha256.test.ts > preview SHA-256 > matches node:crypto on edge lengths and random inputs 34ms
+ ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > Scenario A: 3/3 supported, worst withdrawal 3/3, resilience 0% 6ms
+ ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > Scenario B: 3/3 supported, worst withdrawal 1/3, resilience ≈ 66.7% 1ms
+ ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > Scenario C: 3/3 supported, worst withdrawal 0/3, resilience 100% 1ms
+ ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > resilience is unavailable, not 0 or 100, without baseline support 2ms
+ ✓ tests/unit/engine.test.ts > monotonicity (property, 400 seeded random scenarios) > withdrawing any single origin never improves any requirement 378ms
+ ✓ tests/security/engine-security.test.ts > untrusted attachment handling > prototype pollution payloads are rejected and do not pollute 6ms
+ ✓ tests/security/engine-security.test.ts > untrusted attachment handling > deeply nested input is rejected quickly without a stack overflow 5ms
  ✓ tests/security/engine-security.test.ts > untrusted attachment handling > over-size manifests are rejected before parsing 1ms
  ✓ tests/security/engine-security.test.ts > untrusted attachment handling > adapter-refused large attachments are rejected inputs, not silently skipped 0ms
  ✓ tests/security/engine-security.test.ts > untrusted attachment handling > binary garbage is rejected 0ms
  ✓ tests/security/engine-security.test.ts > untrusted attachment handling > untrusted free text (testId) is carried as data, never interpreted 3ms
- ✓ tests/security/engine-security.test.ts > untrusted attachment handling > more than the attachment budget makes the scan incomplete rather than silently truncated 5ms
- ✓ tests/security/engine-security.test.ts > no false PASS > a requirement is never PASS without a usable unit (400 random scenarios) 569ms
- ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > Scenario A: 3/3 supported, worst withdrawal 3/3, resilience 0% 14ms
- ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > Scenario B: 3/3 supported, worst withdrawal 1/3, resilience ≈ 66.7% 6ms
- ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > Scenario C: 3/3 supported, worst withdrawal 0/3, resilience 100% 1ms
- ✓ tests/unit/engine.test.ts > required Phase 0 outcomes > resilience is unavailable, not 0 or 100, without baseline support 2ms
- ✓ tests/unit/engine.test.ts > monotonicity (property, 400 seeded random scenarios) > withdrawing any single origin never improves any requirement 596ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > A: one execution → 3/3 supported, worst withdrawal 3/3, resilience 0 % 19ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > B: three executions → worst withdrawal 1/3, resilience 66.7 % 3ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > C: two full executions → worst withdrawal 0/3, resilience 100 % 4ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > D: identical copy gives no extra credit 25ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > E: different artifacts from one execution are one origin 2ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > F: audit evidence only at the previous revision → PAY-3 FAIL (stale) 2ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > G: real failing audit test is reported; policy v1 still passes PAY-3 via the other audit tests (known policy defect) 8ms
- ✓ tests/integration/generated-evidence.test.ts > real generated evidence (scenarios A–H) > H: missing execution ID stays UNKNOWN; conflicting origins are conservatively merged 18ms
- ✓ tests/security/resolver-security.test.ts > authorization and isolation > a user only sees requirements and evidence Jira lets them see 15ms
- ✓ tests/security/resolver-security.test.ts > authorization and isolation > results never carry over between users or tenants (stateless handler) 2ms
- ✓ tests/security/resolver-security.test.ts > authorization and isolation > client-sent tenant, user, project or approval state is rejected 1ms
- ✓ tests/security/resolver-security.test.ts > authorization and isolation > project comes from the Forge context only; missing context is refused 0ms
- ✓ tests/security/resolver-security.test.ts > authorization and isolation > errors use the {code,message,fieldErrors,requestId} shape 5ms
- ✓ tests/security/resolver-security.test.ts > static guarantees > no app-identity calls and no write verbs in Jira-facing code 2ms
- ✓ tests/security/resolver-security.test.ts > static guarantees > no outbound fetch, no external LLM, no dynamic URL construction 4ms
- ✓ tests/security/resolver-security.test.ts > static guarantees > manifest declares minimal scopes and no egress 1ms
- ✓ tests/security/engine-security.test.ts > no false PASS > spoofed "authenticated" provenance never upgrades trust 3ms
- ✓ tests/security/engine-security.test.ts > no false PASS > an incomplete scan never reports FAIL (missing data could hold support) 147ms
- ✓ tests/unit/engine.test.ts > monotonicity (property, 400 seeded random scenarios) > withdrawing any set of origins never improves any requirement 143ms
+ ✓ tests/security/engine-security.test.ts > untrusted attachment handling > more than the attachment budget makes the scan incomplete rather than silently truncated 2ms
+ ✓ tests/security/engine-security.test.ts > no false PASS > a requirement is never PASS without a usable unit (400 random scenarios) 431ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > has at least 24 independent scenarios 2ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S01 Scenario A: one execution origin supports all three requirements > baseline statuses 1ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S01 Scenario A: one execution origin supports all three requirements > origin count 0ms
@@ -86,7 +75,7 @@
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S05 Scenario E: different artifacts derived from the same execution > origin count 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S05 Scenario E: different artifacts derived from the same execution > max blast radius 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S05 Scenario E: different artifacts derived from the same execution > N-1 resilience 0ms
- ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S05 Scenario E: different artifacts derived from the same execution > findings (exact set) 1ms
+ ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S05 Scenario E: different artifacts derived from the same execution > findings (exact set) 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S06 Scenario E variant: two overlapping artifacts from one execution > baseline statuses 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S06 Scenario E variant: two overlapping artifacts from one execution > origin count 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S06 Scenario E variant: two overlapping artifacts from one execution > max blast radius 0ms
@@ -153,11 +142,11 @@
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S18 Malformed JSON attachment next to a valid manifest > findings (exact set) 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S19 Schema violations: unknown field, wrong version, abbreviated SHA > baseline statuses 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S19 Schema violations: unknown field, wrong version, abbreviated SHA > origin count 0ms
- ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S19 Schema violations: unknown field, wrong version, abbreviated SHA > N-1 resilience 1ms
+ ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S19 Schema violations: unknown field, wrong version, abbreviated SHA > N-1 resilience 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S19 Schema violations: unknown field, wrong version, abbreviated SHA > findings (exact set) 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > baseline statuses 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > origin count 0ms
- ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > max blast radius 2ms
+ ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > max blast radius 1ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > N-1 resilience 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > withdraw ci:demo#r1 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S20 Incomplete scan: one attachment returned 403 > findings (exact set) 0ms
@@ -184,7 +173,7 @@
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > baseline statuses 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > origin count 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > max blast radius 0ms
- ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > N-1 resilience 0ms
+ ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > N-1 resilience 3ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > withdraw ci:demo#r2 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S25 Manifest without a subject revision > findings (exact set) 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S26 Partial redundancy: one requirement depends on one origin > baseline statuses 0ms
@@ -204,14 +193,14 @@
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S28 Three identical copies cannot fake redundancy > max blast radius 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S28 Three identical copies cannot fake redundancy > N-1 resilience 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S28 Three identical copies cannot fake redundancy > findings (exact set) 0ms
- ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > baseline statuses 1ms
+ ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > baseline statuses 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > origin count 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > max blast radius 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > N-1 resilience 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > withdraw ci:demo#r1 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S29 Multi-requirement end-to-end test plus an errored test in another origin > findings (exact set) 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S30 Five requirements, four overlapping origins > baseline statuses 0ms
- ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S30 Five requirements, four overlapping origins > origin count 5ms
+ ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S30 Five requirements, four overlapping origins > origin count 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S30 Five requirements, four overlapping origins > max blast radius 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S30 Five requirements, four overlapping origins > N-1 resilience 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S30 Five requirements, four overlapping origins > withdraw ci:demo#r2 0ms
@@ -225,28 +214,40 @@
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S32 Search page failed: nothing could be read > origin count 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S32 Search page failed: nothing could be read > N-1 resilience 0ms
  ✓ tests/integration/scenarios.test.ts > predefined fixture scenarios > S32 Search page failed: nothing could be read > findings (exact set) 0ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 500 → server_error, scan incomplete, no FAIL 759ms
- ✓ tests/unit/engine.test.ts > monotonicity (property, 400 seeded random scenarios) > blast radius transitions are exactly baseline PASS → FAIL/UNKNOWN 217ms
- ✓ tests/unit/engine.test.ts > determinism and restoration > same input gives byte-identical output 143ms
- ✓ tests/unit/engine.test.ts > determinism and restoration > attachment and requirement order does not change the result 54ms
+ ✓ tests/security/resolver-security.test.ts > authorization and isolation > a user only sees requirements and evidence Jira lets them see 12ms
+ ✓ tests/security/resolver-security.test.ts > authorization and isolation > results never carry over between users or tenants (stateless handler) 2ms
+ ✓ tests/security/resolver-security.test.ts > authorization and isolation > client-sent tenant, user, project or approval state is rejected 1ms
+ ✓ tests/security/resolver-security.test.ts > authorization and isolation > project comes from the Forge context only; missing context is refused 0ms
+ ✓ tests/security/resolver-security.test.ts > authorization and isolation > errors use the {code,message,fieldErrors,requestId} shape 1ms
+ ✓ tests/security/resolver-security.test.ts > static guarantees > no app-identity calls and no write verbs in Jira-facing code 3ms
+ ✓ tests/security/resolver-security.test.ts > static guarantees > no outbound fetch, no external LLM, no dynamic URL construction 1ms
+ ✓ tests/security/resolver-security.test.ts > static guarantees > manifest declares minimal scopes and no egress 0ms
+ ✓ tests/unit/engine.test.ts > monotonicity (property, 400 seeded random scenarios) > withdrawing any set of origins never improves any requirement 139ms
+ ✓ tests/security/engine-security.test.ts > no false PASS > spoofed "authenticated" provenance never upgrades trust 4ms
+ ✓ tests/security/engine-security.test.ts > no false PASS > an incomplete scan never reports FAIL (missing data could hold support) 190ms
+ ✓ tests/unit/engine.test.ts > monotonicity (property, 400 seeded random scenarios) > blast radius transitions are exactly baseline PASS → FAIL/UNKNOWN 234ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 500 → server_error, scan incomplete, no FAIL 755ms
+ ✓ tests/unit/readme-example.test.ts > the README manifest example is valid schema v1 5ms
+ ✓ tests/unit/engine.test.ts > determinism and restoration > same input gives byte-identical output 66ms
+ ✓ tests/unit/engine.test.ts > determinism and restoration > attachment and requirement order does not change the result 63ms
  ✓ tests/unit/engine.test.ts > determinism and restoration > simulation does not mutate the input or the baseline (restore = baseline) 2ms
  ✓ tests/unit/engine.test.ts > normalisation details > re-serialised copies (different bytes, same origin) are not duplicates but add no origin 1ms
  ✓ tests/unit/engine.test.ts > normalisation details > authenticated claims are reported as declared 0ms
  ✓ tests/unit/engine.test.ts > normalisation details > remediation names the origin and the exact tests to re-execute 1ms
  ✓ tests/unit/engine.test.ts > normalisation details > remediation for stale, failed, unresolved and missing evidence 1ms
  ✓ tests/unit/engine.test.ts > normalisation details > rejects invalid engine input with typed errors 0ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 503 → server_error, scan incomplete, no FAIL 753ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > 429 is retried with Retry-After and then succeeds 13ms
- ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > persistent 429 gives up after bounded retries and reports rate_limited 23ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > attachment HTTP 503 → server_error, scan incomplete, no FAIL 755ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > 429 is retried with Retry-After and then succeeds 12ms
+ ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > persistent 429 gives up after bounded retries and reports rate_limited 24ms
  ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > server error on requirements page 2 → partial requirement list flagged incomplete 752ms
  ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > a hanging request times out and is reported 52ms
  ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > request budget exhaustion marks remaining attachments and the scan incomplete 1ms
  ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > over-size attachments are refused without downloading; other files are ignored 0ms
  ✓ tests/integration/jira-adapter.test.ts > adapter + resolver against a fake Jira > a Forge consent/auth error surfaces instead of becoming a silent partial scan 1ms
- ✓ tests/performance/engine-perf.test.ts > local engine performance > stress: 1000 requirements × 20000 records (50 origins) — reported 2678ms
+ ✓ tests/performance/engine-perf.test.ts > local engine performance > stress: 1000 requirements × 20000 records (50 origins) — reported 2559ms
 
- Test Files  10 passed (10)
-      Tests  243 passed (243)
-   Start at  03:54:29
-   Duration  3.43s (transform 325ms, setup 0ms, collect 1.39s, tests 7.54s, environment 2ms, prepare 1.35s)
+ Test Files  11 passed (11)
+      Tests  244 passed (244)
+   Start at  03:58:17
+   Duration  3.11s (transform 457ms, setup 0ms, collect 1.36s, tests 6.77s, environment 2ms, prepare 1.08s)
 
