@@ -78,13 +78,16 @@ describe('no false PASS', () => {
     const a = analyze(s.input, nodeHasher);
     expect(a.origins.every((o) => o.provenanceStatus === 'declared')).toBe(true);
   });
-  it('an incomplete scan never reports FAIL (missing data could hold support)', () => {
+  it('an incomplete scan reports FAIL only on confirmed failing evidence (missing data could hold support, never cancel a failure)', () => {
+    let failingFails = 0;
     for (let seed = 1; seed <= 200; seed++) {
       const input = { ...randomScenario(seed), access: { complete: false, problems: [] } };
       const a = analyze(input, nodeHasher);
-      expect(a.baseline.counts.fail).toBe(0);
+      for (const r of a.baseline.requirements) if (r.status === 'FAIL') { expect(r.reasons).toContain('FAILING_EVIDENCE'); failingFails++; }
+      for (const w of a.withdrawals) for (const r of w.after) if (r.status === 'FAIL') expect(r.reasons).toContain('FAILING_EVIDENCE');
       for (const w of a.withdrawals) expect(w.toFail).toEqual([]);
     }
+    expect(failingFails).toBeGreaterThan(0); // non-vacuous
   });
 });
 

@@ -89,7 +89,7 @@ export interface OriginSummary {
   attachments: string[];
   unitCount: number;
   usableUnitCount: number;
-  /** Requirements for which this origin provides at least one usable unit (sorted). */
+  /** Baseline-PASS requirements for which this origin provides at least one usable unit (sorted). */
   supports: string[];
 }
 

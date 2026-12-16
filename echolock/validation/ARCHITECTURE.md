@@ -40,7 +40,8 @@ No separate backend service, no database, no storage scope (nothing is persisted
    strict parse (UTF-8, depth, prototype keys, schema) → origin resolution (`namespace#executionId`; missing → unresolved)
    → contradiction checks → provenance-conflict union by declared source digest → evidence units (rules 1–5) →
    unit de-duplication → baseline result conflicts (rule 6).
-3. **evaluate(requirements, units, complete, excludedOrigins)** — PASS / UNKNOWN / FAIL per TEST_PLAN §2.3.
+3. **evaluate(requirements, units, complete, excludedOrigins)** — PASS / UNKNOWN / FAIL per TEST_PLAN §2.3, then the
+   policy v2 failure ceilings (`failureCeilings`, computed once from the baseline units and held fixed).
 4. **simulateWithdrawal** — evaluate with one origin excluded; transitions split into `toFail` / `toUnknown`.
 5. **analyze** — baseline, every single-origin withdrawal, N−1 resilience (or *unavailable*), findings, remediation,
    limitations. All arrays sorted by code-point order → byte-identical output for identical input.

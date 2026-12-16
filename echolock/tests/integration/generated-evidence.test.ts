@@ -84,6 +84,8 @@ describe.skipIf(!available)('real generated evidence (scenarios A–H)', () => {
     expect(statuses(a)).toEqual({ 'PAY-1': 'PASS', 'PAY-2': 'PASS', 'PAY-3': 'FAIL' });
     expect(a.baseline.requirements.find((r) => r.key === 'PAY-3')!.reasons).toContain('FAILING_EVIDENCE');
     expect(a.remediation.find((r) => r.requirement === 'PAY-3')!.action).toBe('FIX_FAILING_TEST');
+    expect(a.origins[0]!.supports).toEqual(['PAY-1', 'PAY-2']);
+    expect(a.baseline.requirements.find((r) => r.key === 'PAY-3')!.supportingOrigins).toEqual([]);
   });
   it('H: missing execution ID stays UNKNOWN; conflicting origins are conservatively merged', () => {
     const a = analyze(load('H').input, nodeHasher);
