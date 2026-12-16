@@ -1,0 +1,49 @@
+{
+  "id": "S06",
+  "title": "Scenario E variant: two overlapping artifacts from one execution",
+  "category": "shared-origin",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3",
+        "manifestId": "m-json"
+      }
+    },
+    {
+      "issue": "PAY-12",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3",
+        "manifestId": "m-summary"
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "findings": [
+      "SHARED_ORIGIN_ARTIFACTS|origin:ci:demo#r1",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}

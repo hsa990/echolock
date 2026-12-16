@@ -1,0 +1,61 @@
+{
+  "id": "S12",
+  "title": "Scenario H: namespace missing on a broad manifest; one resolved origin supports PAY-1",
+  "category": "unresolved",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": null,
+        "exec": "x9",
+        "rev": "A",
+        "records": "ALL3"
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "UNKNOWN",
+      "PAY-3": "UNKNOWN"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 1,
+      "denominator": 1
+    },
+    "resilience": 0,
+    "withdraw": {
+      "ci:demo#r1": {
+        "toFail": [],
+        "toUnknown": [
+          "PAY-1"
+        ]
+      }
+    },
+    "findings": [
+      "UNRESOLVED_PROVENANCE|att:PAY-10/20001",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1"
+    ]
+  }
+}

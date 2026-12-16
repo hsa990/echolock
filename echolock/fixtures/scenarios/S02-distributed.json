@@ -1,0 +1,90 @@
+{
+  "id": "S02",
+  "title": "Scenario B: three origins, each supports one requirement",
+  "category": "distributed",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r2",
+        "rev": "A",
+        "records": [
+          [
+            "pay.validate",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20003",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r3",
+        "rev": "A",
+        "records": [
+          [
+            "audit.log",
+            "passed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 3,
+    "maxBlast": {
+      "count": 1,
+      "denominator": 3
+    },
+    "resilience": 66.7,
+    "withdraw": {
+      "ci:demo#r2": {
+        "toFail": [
+          "PAY-2"
+        ],
+        "toUnknown": []
+      }
+    },
+    "findings": [
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "CRITICAL_ORIGIN|origin:ci:demo#r2",
+      "CRITICAL_ORIGIN|origin:ci:demo#r3",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}

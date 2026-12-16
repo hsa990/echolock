@@ -1,0 +1,72 @@
+{
+  "id": "S05",
+  "title": "Scenario E: different artifacts derived from the same execution",
+  "category": "shared-origin",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ],
+          [
+            "pay.validate",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ]
+        ],
+        "manifestId": "m-a"
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "audit.log",
+            "passed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ],
+        "manifestId": "m-b"
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "findings": [
+      "SHARED_ORIGIN_ARTIFACTS|origin:ci:demo#r1",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}

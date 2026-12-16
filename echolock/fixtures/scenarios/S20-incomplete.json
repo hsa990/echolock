@@ -1,0 +1,76 @@
+{
+  "id": "S20",
+  "title": "Incomplete scan: one attachment returned 403",
+  "category": "incomplete",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ],
+          [
+            "pay.validate",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-12",
+      "id": "20009",
+      "fetch": "forbidden"
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "UNKNOWN"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 2,
+      "denominator": 2
+    },
+    "resilience": 0,
+    "withdraw": {
+      "ci:demo#r1": {
+        "toFail": [],
+        "toUnknown": [
+          "PAY-1",
+          "PAY-2"
+        ]
+      }
+    },
+    "findings": [
+      "SCAN_INCOMPLETE|scope",
+      "NO_EVIDENCE|PAY-3",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2"
+    ]
+  },
+  "access": {
+    "complete": false,
+    "problems": [
+      {
+        "kind": "attachment",
+        "ref": "PAY-12/20009",
+        "status": "forbidden"
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "S29",
+  "title": "Multi-requirement end-to-end test plus an errored test in another origin",
+  "category": "failed",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "e2e.checkout",
+            "passed",
+            [
+              "PAY-1",
+              "PAY-2",
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r2",
+        "rev": "A",
+        "records": [
+          [
+            "auth.session",
+            "error",
+            [
+              "PAY-1"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 2,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "withdraw": {
+      "ci:demo#r1": {
+        "toFail": [
+          "PAY-1",
+          "PAY-2",
+          "PAY-3"
+        ],
+        "toUnknown": []
+      }
+    },
+    "findings": [
+      "FAILED_EVIDENCE|att:PAY-10/20002#auth.session",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}
