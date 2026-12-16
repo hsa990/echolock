@@ -2,7 +2,7 @@
   "scenario": "F-stale",
   "description": "Audit evidence only exists for the previous revision 49dea1b130f6; auth and payments were re-run at the target.",
   "environment": "controlled-test",
-  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "targetRevision": "803c8743c1d676dba88a1e843a85dad93e8dcca5",
   "requirements": [
     "PAY-1",
     "PAY-2",

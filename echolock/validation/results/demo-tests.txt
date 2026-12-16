@@ -1,0 +1,20 @@
+✔ audit: every payment decision produces an entry with a correlation ID (1.451042ms)
+✔ audit: the log is hash-chained and verifiable (0.180583ms)
+✔ audit: entries are immutable (0.302958ms)
+✔ auth: a fresh session validates (2.661125ms)
+✔ auth: an expired session is rejected (0.224167ms)
+✔ auth: a tampered session is rejected (0.148458ms)
+✔ auth: invalid user ids are refused (0.274458ms)
+✔ payments: a valid payment is accepted (1.014875ms)
+✔ payments: fractional amounts are rejected, not rounded (0.139667ms)
+✔ payments: zero, negative and over-limit amounts are rejected (0.081792ms)
+✔ payments: unsupported currency and bad references are rejected (0.077ms)
+✔ payments: a missing body is rejected (0.064792ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.38575

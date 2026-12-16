@@ -15,9 +15,21 @@
     "benchmark:fixtures": "node --experimental-strip-types tests/benchmark/run-benchmark.ts"
   },
   "devDependencies": {
+    "@forge/cli": "^16.1.0",
     "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
     "typescript": "^5.9.3",
+    "vite": "^7.3.8",
     "vitest": "^3.2.7",
     "zod": "^3.25.76"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

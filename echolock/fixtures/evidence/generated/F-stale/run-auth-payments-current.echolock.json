@@ -1,6 +1,6 @@
 {
   "schemaVersion": "echolock.evidence/v1",
-  "manifestId": "dde56b5b-ff2d-4656-b2a2-411609f54820",
+  "manifestId": "f64500ee-6d14-45c9-b2b7-844b9d73103b",
   "environment": "controlled-test",
   "producer": {
     "namespace": "local:echolock-demo/payment-service",
@@ -8,106 +8,106 @@
     "toolVersion": "0.1.0"
   },
   "execution": {
-    "id": "cd22b45b-de28-47a7-a655-2a62bcd0c099",
+    "id": "402475e8-9c1e-4e4d-a085-bc6c0c6faca2",
     "originType": "local-run",
     "provenanceStatus": "declared",
-    "startedAt": "2026-12-16T00:45:25.983Z",
-    "finishedAt": "2026-12-16T00:45:26.105Z"
+    "startedAt": "2026-12-16T00:54:23.738Z",
+    "finishedAt": "2026-12-16T00:54:23.835Z"
   },
   "subject": {
     "repository": "echolock/demo/payment-service",
-    "revision": "5e778ba8047b0fca9c7466d8541f512396cb1850"
+    "revision": "803c8743c1d676dba88a1e843a85dad93e8dcca5"
   },
   "sourceArtifact": {
     "name": "node-test-events.jsonl",
-    "digest": "sha256:12ed01a2ab7db0150f5c42049cb1b4aa77413353d56fb81bb12513240c0db79e"
+    "digest": "sha256:c271db067036f070b9b76f7400b4baaff176f2d029849ef3109a3d0b70762416"
   },
   "records": [
     {
-      "evidenceId": "cd22b45b-001",
+      "evidenceId": "402475e8-001",
       "testId": "auth.test.js::auth: a fresh session validates",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.097Z",
+      "executedAt": "2026-12-16T00:54:23.828Z",
       "requirements": [
         "PAY-1"
       ],
-      "durationMs": 2
+      "durationMs": 1
     },
     {
-      "evidenceId": "cd22b45b-002",
+      "evidenceId": "402475e8-002",
       "testId": "auth.test.js::auth: an expired session is rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.098Z",
+      "executedAt": "2026-12-16T00:54:23.829Z",
       "requirements": [
         "PAY-1"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "cd22b45b-003",
+      "evidenceId": "402475e8-003",
       "testId": "auth.test.js::auth: a tampered session is rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.098Z",
+      "executedAt": "2026-12-16T00:54:23.829Z",
       "requirements": [
         "PAY-1"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "cd22b45b-004",
+      "evidenceId": "402475e8-004",
       "testId": "auth.test.js::auth: invalid user ids are refused",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.098Z",
+      "executedAt": "2026-12-16T00:54:23.829Z",
       "requirements": [
         "PAY-1"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "cd22b45b-005",
+      "evidenceId": "402475e8-005",
       "testId": "payments.test.js::payments: a valid payment is accepted",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.101Z",
+      "executedAt": "2026-12-16T00:54:23.832Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 1
     },
     {
-      "evidenceId": "cd22b45b-006",
+      "evidenceId": "402475e8-006",
       "testId": "payments.test.js::payments: fractional amounts are rejected, not rounded",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.101Z",
+      "executedAt": "2026-12-16T00:54:23.832Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "cd22b45b-007",
+      "evidenceId": "402475e8-007",
       "testId": "payments.test.js::payments: zero, negative and over-limit amounts are rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.101Z",
+      "executedAt": "2026-12-16T00:54:23.832Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "cd22b45b-008",
+      "evidenceId": "402475e8-008",
       "testId": "payments.test.js::payments: unsupported currency and bad references are rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.102Z",
+      "executedAt": "2026-12-16T00:54:23.832Z",
       "requirements": [
         "PAY-2"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "cd22b45b-009",
+      "evidenceId": "402475e8-009",
       "testId": "payments.test.js::payments: a missing body is rejected",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:26.102Z",
+      "executedAt": "2026-12-16T00:54:23.832Z",
       "requirements": [
         "PAY-2"
       ],

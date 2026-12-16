@@ -1,6 +1,6 @@
 {
   "schemaVersion": "echolock.evidence/v1",
-  "manifestId": "1b75ed0a-c4b6-418f-bbdd-0a49eb69d215",
+  "manifestId": "bd750c25-ee7b-49c8-b21a-8cda7819587f",
   "environment": "controlled-test",
   "producer": {
     "namespace": "local:echolock-demo/payment-service",
@@ -8,46 +8,46 @@
     "toolVersion": "0.1.0"
   },
   "execution": {
-    "id": "e42ef15f-45c5-49b5-b7de-a8b9bbb1603d",
+    "id": "67993802-7ec1-4bb6-9f4b-c0ff8d1195cc",
     "originType": "local-run",
     "provenanceStatus": "declared",
-    "startedAt": "2026-12-16T00:45:25.590Z",
-    "finishedAt": "2026-12-16T00:45:25.714Z"
+    "startedAt": "2026-12-16T00:54:23.338Z",
+    "finishedAt": "2026-12-16T00:54:23.467Z"
   },
   "subject": {
     "repository": "echolock/demo/payment-service",
-    "revision": "5e778ba8047b0fca9c7466d8541f512396cb1850"
+    "revision": "803c8743c1d676dba88a1e843a85dad93e8dcca5"
   },
   "sourceArtifact": {
     "name": "node-test-events.jsonl",
-    "digest": "sha256:fb13e2de5973276c21e243757fed0ba7feb779d0c35598dc6776ca246884157a"
+    "digest": "sha256:6027ac7ccca9d0ba32de51aa0926c57fe6d5b3da7d5c599cefcfaf35225cddca"
   },
   "records": [
     {
-      "evidenceId": "e42ef15f-001",
+      "evidenceId": "67993802-001",
       "testId": "audit.test.js::audit: every payment decision produces an entry with a correlation ID",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:25.703Z",
+      "executedAt": "2026-12-16T00:54:23.459Z",
       "requirements": [
         "PAY-3"
       ],
       "durationMs": 1
     },
     {
-      "evidenceId": "e42ef15f-002",
+      "evidenceId": "67993802-002",
       "testId": "audit.test.js::audit: the log is hash-chained and verifiable",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:25.704Z",
+      "executedAt": "2026-12-16T00:54:23.461Z",
       "requirements": [
         "PAY-3"
       ],
       "durationMs": 0
     },
     {
-      "evidenceId": "e42ef15f-003",
+      "evidenceId": "67993802-003",
       "testId": "audit.test.js::audit: entries are immutable",
       "result": "passed",
-      "executedAt": "2026-12-16T00:45:25.705Z",
+      "executedAt": "2026-12-16T00:54:23.461Z",
       "requirements": [
         "PAY-3"
       ],
@@ -57,6 +57,6 @@
   "parserWarnings": [],
   "limitations": [
     "CONTROLLED TEST ENVIRONMENT: demo service, not production evidence.",
-    "Split view (audit) of execution e42ef15f-45c5-49b5-b7de-a8b9bbb1603d."
+    "Split view (audit) of execution 67993802-7ec1-4bb6-9f4b-c0ff8d1195cc."
   ]
 }
