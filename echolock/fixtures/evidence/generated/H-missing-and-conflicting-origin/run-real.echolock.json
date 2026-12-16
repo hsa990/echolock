@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "echolock.evidence/v1",
+  "manifestId": "8dbfd3b3-6a2e-4aeb-85a4-a41390d59b37",
+  "environment": "controlled-test",
+  "producer": {
+    "namespace": "local:echolock-demo/payment-service",
+    "tool": "echolock-evidence-generator",
+    "toolVersion": "0.1.0"
+  },
+  "execution": {
+    "id": "88518be3-7d05-434d-bbb5-ccbb1b190e5c",
+    "originType": "local-run",
+    "provenanceStatus": "declared",
+    "startedAt": "2026-12-16T00:45:26.462Z",
+    "finishedAt": "2026-12-16T00:45:26.566Z"
+  },
+  "subject": {
+    "repository": "echolock/demo/payment-service",
+    "revision": "5e778ba8047b0fca9c7466d8541f512396cb1850"
+  },
+  "sourceArtifact": {
+    "name": "node-test-events.jsonl",
+    "digest": "sha256:4dbb16173ae3f69b6440f5a7374e4d7d705837b9332ac81fb2c5cf2325355108"
+  },
+  "records": [
+    {
+      "evidenceId": "88518be3-001",
+      "testId": "audit.test.js::audit: every payment decision produces an entry with a correlation ID",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.559Z",
+      "requirements": [
+        "PAY-3"
+      ],
+      "durationMs": 1
+    },
+    {
+      "evidenceId": "88518be3-002",
+      "testId": "audit.test.js::audit: the log is hash-chained and verifiable",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.560Z",
+      "requirements": [
+        "PAY-3"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-003",
+      "testId": "audit.test.js::audit: entries are immutable",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.560Z",
+      "requirements": [
+        "PAY-3"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-004",
+      "testId": "auth.test.js::auth: a fresh session validates",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.563Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 2
+    },
+    {
+      "evidenceId": "88518be3-005",
+      "testId": "auth.test.js::auth: an expired session is rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.563Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-006",
+      "testId": "auth.test.js::auth: a tampered session is rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.563Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-007",
+      "testId": "auth.test.js::auth: invalid user ids are refused",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.563Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-008",
+      "testId": "payments.test.js::payments: a valid payment is accepted",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.564Z",
+      "requirements": [
+        "PAY-2"
+      ],
+      "durationMs": 1
+    },
+    {
+      "evidenceId": "88518be3-009",
+      "testId": "payments.test.js::payments: fractional amounts are rejected, not rounded",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.564Z",
+      "requirements": [
+        "PAY-2"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-010",
+      "testId": "payments.test.js::payments: zero, negative and over-limit amounts are rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.564Z",
+      "requirements": [
+        "PAY-2"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-011",
+      "testId": "payments.test.js::payments: unsupported currency and bad references are rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.564Z",
+      "requirements": [
+        "PAY-2"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "88518be3-012",
+      "testId": "payments.test.js::payments: a missing body is rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:26.564Z",
+      "requirements": [
+        "PAY-2"
+      ],
+      "durationMs": 0
+    }
+  ],
+  "parserWarnings": [],
+  "limitations": [
+    "CONTROLLED TEST ENVIRONMENT: demo service, not production evidence."
+  ]
+}

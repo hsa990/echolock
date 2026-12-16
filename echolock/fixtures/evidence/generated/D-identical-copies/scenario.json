@@ -1,0 +1,23 @@
+{
+  "scenario": "D-identical-copies",
+  "description": "Identical artifact copies attached to two work items (exact byte copy).",
+  "environment": "controlled-test",
+  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "requirements": [
+    "PAY-1",
+    "PAY-2",
+    "PAY-3"
+  ],
+  "attachments": [
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70007",
+      "file": "run-all.echolock.json"
+    },
+    {
+      "issueKey": "PAY-11",
+      "attachmentId": "70008",
+      "file": "run-all-copy.echolock.json"
+    }
+  ]
+}

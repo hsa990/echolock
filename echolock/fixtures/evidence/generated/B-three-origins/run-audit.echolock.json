@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "echolock.evidence/v1",
+  "manifestId": "9ff3b43d-fe86-4c02-836a-ada5c0e7307d",
+  "environment": "controlled-test",
+  "producer": {
+    "namespace": "local:echolock-demo/payment-service",
+    "tool": "echolock-evidence-generator",
+    "toolVersion": "0.1.0"
+  },
+  "execution": {
+    "id": "e6e95ca7-eda1-49db-bdd3-d6f98dca832f",
+    "originType": "local-run",
+    "provenanceStatus": "declared",
+    "startedAt": "2026-12-16T00:45:24.985Z",
+    "finishedAt": "2026-12-16T00:45:25.108Z"
+  },
+  "subject": {
+    "repository": "echolock/demo/payment-service",
+    "revision": "5e778ba8047b0fca9c7466d8541f512396cb1850"
+  },
+  "sourceArtifact": {
+    "name": "node-test-events.jsonl",
+    "digest": "sha256:744675438e93c940fe2be22b25e1b60a005b15953ef36539320cda403338ff04"
+  },
+  "records": [
+    {
+      "evidenceId": "e6e95ca7-001",
+      "testId": "audit.test.js::audit: every payment decision produces an entry with a correlation ID",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:25.100Z",
+      "requirements": [
+        "PAY-3"
+      ],
+      "durationMs": 1
+    },
+    {
+      "evidenceId": "e6e95ca7-002",
+      "testId": "audit.test.js::audit: the log is hash-chained and verifiable",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:25.101Z",
+      "requirements": [
+        "PAY-3"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "e6e95ca7-003",
+      "testId": "audit.test.js::audit: entries are immutable",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:25.101Z",
+      "requirements": [
+        "PAY-3"
+      ],
+      "durationMs": 0
+    }
+  ],
+  "parserWarnings": [],
+  "limitations": [
+    "CONTROLLED TEST ENVIRONMENT: demo service, not production evidence."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "F-stale",
+  "description": "Audit evidence only exists for the previous revision 49dea1b130f6; auth and payments were re-run at the target.",
+  "environment": "controlled-test",
+  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "requirements": [
+    "PAY-1",
+    "PAY-2",
+    "PAY-3"
+  ],
+  "attachments": [
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70011",
+      "file": "run-all-previous-rev.echolock.json"
+    },
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70012",
+      "file": "run-auth-payments-current.echolock.json"
+    }
+  ],
+  "previousRevision": "49dea1b130f6505d0292712607c43f491a092c53"
+}
