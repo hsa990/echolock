@@ -7,3 +7,4 @@ coverage/
 dist/
 echolock/static/validation-ui/build/
 echolock/demo/evidence-generator/out/
+echolock/static/validation-ui/build-preview/
