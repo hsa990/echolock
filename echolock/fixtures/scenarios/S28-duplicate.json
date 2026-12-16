@@ -1,0 +1,48 @@
+{
+  "id": "S28",
+  "title": "Three identical copies cannot fake redundancy",
+  "category": "duplicate",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3"
+      }
+    },
+    {
+      "issue": "PAY-11",
+      "id": "20002",
+      "copyOf": 0
+    },
+    {
+      "issue": "PAY-12",
+      "id": "20003",
+      "copyOf": 0
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "findings": [
+      "DUPLICATE_ARTIFACT|att:PAY-11/20002",
+      "DUPLICATE_ARTIFACT|att:PAY-12/20003",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "S15",
+  "title": "Manifest claims authenticated provenance (not verifiable in Phase 0)",
+  "category": "provenance-claim",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3",
+        "prov": "authenticated"
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "findings": [
+      "AUTHENTICATION_CLAIM_UNVERIFIED|att:PAY-10/20001",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "S24",
+  "title": "No target revision configured for the scope",
+  "category": "revision-unchecked",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3"
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "UNKNOWN",
+      "PAY-2": "UNKNOWN",
+      "PAY-3": "UNKNOWN"
+    },
+    "origins": 1,
+    "resilience": null,
+    "findings": [
+      "REVISION_UNCHECKED|scope"
+    ]
+  },
+  "targetRevision": null
+}

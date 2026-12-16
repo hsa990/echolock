@@ -1,0 +1,58 @@
+{
+  "id": "S19",
+  "title": "Schema violations: unknown field, wrong version, abbreviated SHA",
+  "category": "invalid-input",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3",
+        "extra": {
+          "trustMe": true
+        }
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3",
+        "schemaVersion": "echolock.evidence/v0"
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20003",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "abc1234",
+        "records": "ALL3"
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "FAIL",
+      "PAY-2": "FAIL",
+      "PAY-3": "FAIL"
+    },
+    "origins": 0,
+    "resilience": null,
+    "findings": [
+      "INVALID_MANIFEST|att:PAY-10/20001",
+      "INVALID_MANIFEST|att:PAY-10/20002",
+      "INVALID_MANIFEST|att:PAY-10/20003",
+      "NO_EVIDENCE|PAY-1",
+      "NO_EVIDENCE|PAY-2",
+      "NO_EVIDENCE|PAY-3"
+    ]
+  }
+}

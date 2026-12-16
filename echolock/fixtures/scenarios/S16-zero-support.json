@@ -1,0 +1,20 @@
+{
+  "id": "S16",
+  "title": "No evidence at all for three requirements",
+  "category": "zero-support",
+  "attachments": [],
+  "expected": {
+    "baseline": {
+      "PAY-1": "FAIL",
+      "PAY-2": "FAIL",
+      "PAY-3": "FAIL"
+    },
+    "origins": 0,
+    "resilience": null,
+    "findings": [
+      "NO_EVIDENCE|PAY-1",
+      "NO_EVIDENCE|PAY-2",
+      "NO_EVIDENCE|PAY-3"
+    ]
+  }
+}

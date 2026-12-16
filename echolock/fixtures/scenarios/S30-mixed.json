@@ -1,0 +1,136 @@
+{
+  "id": "S30",
+  "title": "Five requirements, four overlapping origins",
+  "category": "mixed",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": [
+          [
+            "t1",
+            "passed",
+            [
+              "PAY-1"
+            ]
+          ],
+          [
+            "t2",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20002",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r2",
+        "rev": "A",
+        "records": [
+          [
+            "t2",
+            "passed",
+            [
+              "PAY-2"
+            ]
+          ],
+          [
+            "t3",
+            "passed",
+            [
+              "PAY-3"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20003",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r3",
+        "rev": "A",
+        "records": [
+          [
+            "t3",
+            "passed",
+            [
+              "PAY-3"
+            ]
+          ],
+          [
+            "t4",
+            "passed",
+            [
+              "PAY-4"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "issue": "PAY-10",
+      "id": "20004",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r4",
+        "rev": "A",
+        "records": [
+          [
+            "t5",
+            "passed",
+            [
+              "PAY-5"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS",
+      "PAY-4": "PASS",
+      "PAY-5": "PASS"
+    },
+    "origins": 4,
+    "maxBlast": {
+      "count": 1,
+      "denominator": 5
+    },
+    "resilience": 80,
+    "withdraw": {
+      "ci:demo#r2": {
+        "toFail": [],
+        "toUnknown": []
+      }
+    },
+    "findings": [
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "CRITICAL_ORIGIN|origin:ci:demo#r3",
+      "CRITICAL_ORIGIN|origin:ci:demo#r4",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-4",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-5"
+    ]
+  },
+  "requirements": [
+    "PAY-1",
+    "PAY-2",
+    "PAY-3",
+    "PAY-4",
+    "PAY-5"
+  ]
+}

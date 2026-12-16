@@ -1,0 +1,31 @@
+{
+  "id": "S32",
+  "title": "Search page failed: nothing could be read",
+  "category": "incomplete",
+  "attachments": [],
+  "expected": {
+    "baseline": {
+      "PAY-1": "UNKNOWN",
+      "PAY-2": "UNKNOWN",
+      "PAY-3": "UNKNOWN"
+    },
+    "origins": 0,
+    "resilience": null,
+    "findings": [
+      "SCAN_INCOMPLETE|scope",
+      "NO_EVIDENCE|PAY-1",
+      "NO_EVIDENCE|PAY-2",
+      "NO_EVIDENCE|PAY-3"
+    ]
+  },
+  "access": {
+    "complete": false,
+    "problems": [
+      {
+        "kind": "search",
+        "ref": "jql page 2",
+        "status": "server_error"
+      }
+    ]
+  }
+}

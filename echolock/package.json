@@ -1,0 +1,23 @@
+{
+  "name": "echolock",
+  "version": "0.0.1",
+  "private": true,
+  "description": "ECHOLOCK Phase 0 validation workspace: Evidence Fault Injection for Jira (Forge).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:security": "vitest run tests/security",
+    "bench": "vitest run tests/performance",
+    "benchmark:fixtures": "node --experimental-strip-types tests/benchmark/run-benchmark.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "zod": "^3.25.76"
+  }
+}

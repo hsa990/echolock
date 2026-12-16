@@ -1,0 +1,56 @@
+{
+  "id": "S21",
+  "title": "Access report claims complete but an attachment was rate limited",
+  "category": "incomplete",
+  "attachments": [
+    {
+      "issue": "PAY-10",
+      "id": "20001",
+      "manifest": {
+        "ns": "ci:demo",
+        "exec": "r1",
+        "rev": "A",
+        "records": "ALL3"
+      }
+    },
+    {
+      "issue": "PAY-12",
+      "id": "20009",
+      "fetch": "rate_limited"
+    }
+  ],
+  "expected": {
+    "baseline": {
+      "PAY-1": "PASS",
+      "PAY-2": "PASS",
+      "PAY-3": "PASS"
+    },
+    "origins": 1,
+    "maxBlast": {
+      "count": 3,
+      "denominator": 3
+    },
+    "resilience": 0,
+    "withdraw": {
+      "ci:demo#r1": {
+        "toFail": [],
+        "toUnknown": [
+          "PAY-1",
+          "PAY-2",
+          "PAY-3"
+        ]
+      }
+    },
+    "findings": [
+      "SCAN_INCOMPLETE|scope",
+      "CRITICAL_ORIGIN|origin:ci:demo#r1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-1",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-2",
+      "SINGLE_ORIGIN_DEPENDENCY|PAY-3"
+    ]
+  },
+  "access": {
+    "complete": true,
+    "problems": []
+  }
+}
