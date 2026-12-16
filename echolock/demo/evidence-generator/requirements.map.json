@@ -1,0 +1,6 @@
+{
+  "_comment": "Explicit mapping from demo test files to Jira verification requirement keys. Edit keys to match your Jira project.",
+  "auth.test.js": ["PAY-1"],
+  "payments.test.js": ["PAY-2"],
+  "audit.test.js": ["PAY-3"]
+}
