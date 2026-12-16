@@ -1,0 +1,8 @@
+{
+  "name": "echolock-demo-payment-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CONTROLLED TEST ENVIRONMENT. Harmless demo service used only to generate ECHOLOCK evidence. Not production code, not customer data.",
+  "type": "module",
+  "scripts": { "test": "node --test test/" }
+}
