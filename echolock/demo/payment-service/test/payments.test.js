@@ -13,3 +13,6 @@ test('payments: zero, negative and over-limit amounts are rejected', () => {
 test('payments: unsupported currency and bad references are rejected', () => {
   assert.deepEqual(validatePayment({ ...ok, currency: 'XXX', reference: 'a b' }).errors, ['unsupported currency', 'invalid reference']);
 });
+test('payments: a missing body is rejected', () => {
+  assert.deepEqual(validatePayment(null), { ok: false, errors: ['body must be an object'] });
+});
