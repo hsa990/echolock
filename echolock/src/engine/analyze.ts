@@ -21,10 +21,11 @@ import type {
 
 export const ENGINE_VERSION = '0.1.0';
 export const POLICY = {
-  id: 'positive-evidence/v1',
+  id: 'fail-dominant/v2',
   description:
-    'A requirement is supported when at least one usable evidence unit references it. ' +
-    'Usable = passed, at the target revision, with a resolved recorded origin and consistent metadata.',
+    'A requirement is supported when at least one usable evidence unit references it and no failing evidence at the ' +
+    'target revision references it. Usable = passed, at the target revision, with a resolved recorded origin and ' +
+    'consistent metadata. Failures are fixed at baseline: withdrawing an origin never hides a failure.',
 };
 
 export class EngineInputError extends Error {
@@ -342,12 +343,37 @@ export function normalize(input: ScanInput, hasher: Hasher): NormalizedScan {
   };
 }
 
-/** Step 2: evaluate every requirement over the units not belonging to any excluded origin. */
+export type Ceiling = 'FAIL' | 'UNKNOWN';
+
+/**
+ * Policy v2 failure ceilings, computed from the FULL (baseline) unit set and held fixed during withdrawal.
+ * FAIL: a failed/error unit with resolved origin, consistent metadata and the target revision (state not_usable FAILED/ERROR).
+ * UNKNOWN: a failed/error unit that is uncertain (result conflict, unresolved, unchecked revision, contradictory).
+ * Stale failures set no ceiling.
+ */
+export function failureCeilings(units: readonly EvidenceUnit[]): Map<string, Ceiling> {
+  const out = new Map<string, Ceiling>();
+  for (const u of units) {
+    if (u.result !== 'failed' && u.result !== 'error') continue;
+    let c: Ceiling | null = null;
+    if (u.state.kind === 'not_usable' && (u.state.reason === 'FAILED' || u.state.reason === 'ERROR')) c = 'FAIL';
+    else if (u.state.kind === 'uncertain') c = 'UNKNOWN';
+    if (!c) continue;
+    for (const k of u.requirements) if (out.get(k) !== 'FAIL') out.set(k, c);
+  }
+  return out;
+}
+
+/**
+ * Step 2: evaluate every requirement over the units not belonging to any excluded origin.
+ * `units` must always be the full baseline set; withdrawal is expressed only through `excludedOrigins`.
+ */
 export function evaluate(
   requirements: readonly string[],
   units: readonly EvidenceUnit[],
   scanComplete: boolean,
   excludedOrigins: ReadonlySet<string> = new Set(),
+  ceilings: ReadonlyMap<string, Ceiling> = failureCeilings(units),
 ): RequirementEvaluation[] {
   const byReq = new Map<string, EvidenceUnit[]>();
   for (const u of units) for (const k of u.requirements) {
@@ -373,10 +399,19 @@ export function evaluate(
         reasons.add('SCAN_INCOMPLETE');
       } else status = 'FAIL';
     }
+    const ceiling = ceilings.get(key);
+    if (ceiling === 'FAIL') {
+      status = 'FAIL';
+      reasons.add('FAILING_EVIDENCE');
+    } else if (ceiling === 'UNKNOWN' && status === 'PASS') {
+      status = 'UNKNOWN';
+      reasons.add('POSSIBLE_FAILING_EVIDENCE');
+    }
     return {
       key,
       status,
-      supportingOrigins: uniqSorted(usable.flatMap((u) => u.originKeys)),
+      // Only a PASS has supporting origins; usable units under a failure ceiling support nothing.
+      supportingOrigins: status === 'PASS' ? uniqSorted(usable.flatMap((u) => u.originKeys)) : [],
       usableUnits: usable.length,
       reasons: uniqSorted(reasons),
     };
@@ -476,6 +511,7 @@ export function analyze(input: ScanInput, hasher: Hasher): Analysis {
     total: baseline.length,
   };
   const withdrawals = norm.origins.map((o) => simulateWithdrawal(norm, baseline, o));
+  const baselinePass = new Set(baseline.filter((r) => r.status === 'PASS').map((r) => r.key));
 
   const findings = [...norm.findings];
   for (const r of baseline) {
@@ -532,7 +568,7 @@ export function analyze(input: ScanInput, hasher: Hasher): Analysis {
       attachments: uniqSorted(norm.manifests.filter((m) => m.originKeys.includes(o)).map((m) => m.ref)),
       unitCount: units.length,
       usableUnitCount: usable.length,
-      supports: uniqSorted(usable.flatMap((u) => u.requirements).filter((k) => norm.requirements.includes(k))),
+      supports: uniqSorted(usable.flatMap((u) => u.requirements).filter((k) => baselinePass.has(k))),
     };
   });
 

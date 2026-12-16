@@ -2,9 +2,9 @@
   "scenarios": 36,
   "totals": {
     "tp": 131,
-    "fp": 5,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.9632352941176471,
+    "precision": 1,
     "recall": 1
   },
   "perCode": {
@@ -24,9 +24,9 @@
     },
     "CRITICAL_ORIGIN": {
       "tp": 29,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.9666666666666667,
+      "precision": 1,
       "recall": 1
     },
     "DUPLICATE_ARTIFACT": {
@@ -94,9 +94,9 @@
     },
     "SINGLE_ORIGIN_DEPENDENCY": {
       "tp": 55,
-      "fp": 4,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.9322033898305084,
+      "precision": 1,
       "recall": 1
     },
     "STALE_EVIDENCE": {
@@ -121,8 +121,8 @@
       "recall": 1
     }
   },
-  "requirementStatusMismatches": 4,
-  "engineFalsePass": 4,
+  "requirementStatusMismatches": 0,
+  "engineFalsePass": 0,
   "referenceMethods": {
     "completion-count": {
       "falsePass": 41,
@@ -175,7 +175,7 @@
       "| S30 | 80 | 80 | 80 |",
       "| S31 | 0 | 0 | 0 |",
       "| S33 | 0 | 0 | 0 |",
-      "| S34 | 100 | 66.7 | 66.7 |",
+      "| S34 | 100 | 100 | 66.7 |",
       "| S35 | 0 | 0 | 0 |",
       "| S36 | 0 | 0 | 0 |"
     ]

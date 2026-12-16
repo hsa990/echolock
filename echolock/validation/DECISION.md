@@ -3,18 +3,18 @@
 **Recommended verdict: REWORK (conditional). Not GO, not PIVOT.**
 
 GO requires real Forge integration, real evidence ingestion, successful deterministic stress testing, defensible
-differentiation and the mandatory acceptance criteria. Two of those are not met:
+differentiation and the mandatory acceptance criteria. One is not met and one is only partly met:
 
 | GO condition | Met? | Basis |
 |---|---|---|
 | Real Forge integration | **No — BLOCKED** | Code complete and unit/integration tested against a fake Jira, but never deployed: the Forge CLI is not logged in and no Jira site is available to the agent. |
 | Real evidence ingestion | Yes (locally) | 8 scenarios from real `node:test` executions with real execution IDs, UTC timestamps and git revisions, including a real stale run at a previous commit and a real failing test. Not yet ingested from Jira attachments. |
-| Deterministic stress testing | Yes | 244 tests pass; monotonicity over 400 random scenarios; byte-identical repeat output; 100 × 500 in 15–31 ms (median). |
+| Deterministic stress testing | Yes | 268 tests pass; monotonicity over 400 random scenarios; byte-identical repeat output; 100 × 500 in 15–31 ms (median). |
 | Defensible differentiation | Yes, with known weak points | No direct equivalent found in public sources. Weak points: self-declared provenance, and "Xray coverage with a filter". |
-| Mandatory acceptance criteria | **No** | "Zero security-critical false PASS" fails in user terms (policy v1 masks a failing audit test, real scenario G). Live < 15 s scan BLOCKED. |
+| Mandatory acceptance criteria | **Partly** | "Zero security-critical false PASS" now passes under policy v2 (it failed under v1 on real scenario G). Live < 15 s scan and live isolation are BLOCKED. |
 
 Why not PIVOT: the core mechanism works as specified, no competitor does it in Jira, and the failures are fixable
-in the policy and by running the live spike. Nothing found invalidates the concept.
+by running the live spike (the policy defect is already fixed). Nothing found invalidates the concept.
 
 ## Required changes before GO (in order)
 
@@ -22,9 +22,8 @@ in the policy and by running the live spike. Nothing found invalidates the conce
    create or choose a Jira Cloud developer site; `forge register`; `forge deploy`; `forge install`. Seed a project
    (README §Live) and record: live scan time (< 15 s target), 403/404 behaviour with a restricted user, the
    `asUser` consent prompt, and a second-site install.
-2. **Adopt policy v2 (fail-dominant at the target revision)** so a failing mapped test can never sit under a PASS.
-   Update the affected fixture expectations *before* changing the engine, and keep withdrawal monotone (failure taint
-   fixed at baseline).
+2. ~~Adopt policy v2 (fail-dominant at the target revision).~~ **[DONE 2026-12-16]** Expectations committed first
+   (`ea4ba17`), then the engine; 268/268 tests pass, withdrawal still monotone.
 3. **State the provenance limit in the product.** "Origins are declared, not verified" in the UI and the pitch, with
    signed-attestation support named as future work. Never claim independence.
 4. **Independent check.** Someone other than the author writes ≥ 10 blind scenarios from `TEST_PLAN.md` §2 and one
@@ -34,7 +33,7 @@ in the policy and by running the live spike. Nothing found invalidates the conce
 
 ## Schedule risk
 
-Deadline: **Tue 22 Dec 2026, 12:00 PT = 23:00 Saudi time** (6 days). Items 1–2 fit in one day. Rovo, issue panel,
+Deadline: **Tue 22 Dec 2026, 12:00 PT = 23:00 Saudi time** (6 days). Item 1 fits in one day. Rovo, issue panel,
 release/version scoping and premium UI are not justified until item 1 passes.
 
 ## Stop
