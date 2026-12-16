@@ -1,0 +1,179 @@
+{
+  "scenarios": 32,
+  "totals": {
+    "tp": 116,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1
+  },
+  "perCode": {
+    "AUTHENTICATION_CLAIM_UNVERIFIED": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "CONTRADICTORY_METADATA": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "CRITICAL_ORIGIN": {
+      "tp": 26,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "DUPLICATE_ARTIFACT": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "FAILED_EVIDENCE": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "INVALID_MANIFEST": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "NO_EVIDENCE": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "PROVENANCE_CONFLICT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "RESULT_CONFLICT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "REVISION_UNCHECKED": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "SCAN_INCOMPLETE": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "SHARED_ORIGIN_ARTIFACTS": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "SINGLE_ORIGIN_DEPENDENCY": {
+      "tp": 49,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "STALE_EVIDENCE": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "UNMAPPED_REQUIREMENT": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "UNRESOLVED_PROVENANCE": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    }
+  },
+  "requirementStatusMismatches": 0,
+  "engineFalsePass": 0,
+  "referenceMethods": {
+    "completion-count": {
+      "falsePass": 37,
+      "falseNonPass": 0,
+      "agree": 58
+    },
+    "evidence-presence": {
+      "falsePass": 28,
+      "falseNonPass": 0,
+      "agree": 67
+    },
+    "freshness": {
+      "falsePass": 17,
+      "falseNonPass": 0,
+      "agree": 78
+    }
+  },
+  "referenceConcentrationFindings": {
+    "expected": 75,
+    "detectedByAnyReference": 0,
+    "note": "Reference methods have no notion of origin, so they cannot emit CRITICAL_ORIGIN or SINGLE_ORIGIN_DEPENDENCY (recall 0 by construction)."
+  },
+  "attachmentCountResilience": {
+    "comparableScenarios": 23,
+    "wrong": 8,
+    "table": [
+      "| Scenario | Expected | ECHOLOCK | Attachment-count N-1 |",
+      "|---|---|---|---|",
+      "| S01 | 0 | 0 | 0 |",
+      "| S02 | 66.7 | 66.7 | 66.7 |",
+      "| S03 | 100 | 100 | 100 |",
+      "| S04 | 0 | 0 | 100 |",
+      "| S05 | 0 | 0 | 33.3 |",
+      "| S06 | 0 | 0 | 100 |",
+      "| S08 | 0 | 0 | 0 |",
+      "| S09 | 0 | 0 | 0 |",
+      "| S10 | 100 | 100 | 66.7 |",
+      "| S12 | 0 | 0 | 33.3 |",
+      "| S13 | 0 | 0 | 100 |",
+      "| S15 | 0 | 0 | 0 |",
+      "| S18 | 0 | 0 | 0 |",
+      "| S20 | 0 | 0 | 0 |",
+      "| S21 | 0 | 0 | 0 |",
+      "| S23 | 0 | 0 | 33.3 |",
+      "| S25 | 0 | 0 | 0 |",
+      "| S26 | 66.7 | 66.7 | 66.7 |",
+      "| S27 | 0 | 0 | 0 |",
+      "| S28 | 0 | 0 | 100 |",
+      "| S29 | 0 | 0 | 0 |",
+      "| S30 | 80 | 80 | 80 |",
+      "| S31 | 0 | 0 | 0 |"
+    ]
+  }
+}
