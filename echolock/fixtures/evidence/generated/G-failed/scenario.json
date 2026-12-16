@@ -1,0 +1,18 @@
+{
+  "scenario": "G-failed",
+  "description": "A failed test result (audit correlation ID missing).",
+  "environment": "controlled-test",
+  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "requirements": [
+    "PAY-1",
+    "PAY-2",
+    "PAY-3"
+  ],
+  "attachments": [
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70013",
+      "file": "run-all-defect.echolock.json"
+    }
+  ]
+}

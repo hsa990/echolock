@@ -1,0 +1,28 @@
+{
+  "scenario": "B-three-origins",
+  "description": "Three separate executions, each supporting one requirement.",
+  "environment": "controlled-test",
+  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "requirements": [
+    "PAY-1",
+    "PAY-2",
+    "PAY-3"
+  ],
+  "attachments": [
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70002",
+      "file": "run-auth.echolock.json"
+    },
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70003",
+      "file": "run-payments.echolock.json"
+    },
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70004",
+      "file": "run-audit.echolock.json"
+    }
+  ]
+}

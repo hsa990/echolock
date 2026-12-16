@@ -1,0 +1,28 @@
+{
+  "scenario": "H-missing-and-conflicting-origin",
+  "description": "One manifest without an execution ID; two manifests claiming the same source artifact with different origins.",
+  "environment": "controlled-test",
+  "targetRevision": "5e778ba8047b0fca9c7466d8541f512396cb1850",
+  "requirements": [
+    "PAY-1",
+    "PAY-2",
+    "PAY-3"
+  ],
+  "attachments": [
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70014",
+      "file": "run-no-execution-id.echolock.json"
+    },
+    {
+      "issueKey": "PAY-10",
+      "attachmentId": "70015",
+      "file": "run-real.echolock.json"
+    },
+    {
+      "issueKey": "PAY-13",
+      "attachmentId": "70016",
+      "file": "run-spoofed-origin.echolock.json"
+    }
+  ]
+}

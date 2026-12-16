@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "echolock.evidence/v1",
+  "manifestId": "e80256ea-6bd9-4d9d-befa-047d8ac5e41f",
+  "environment": "controlled-test",
+  "producer": {
+    "namespace": "local:echolock-demo/payment-service",
+    "tool": "echolock-evidence-generator",
+    "toolVersion": "0.1.0"
+  },
+  "execution": {
+    "id": "9e4f1d1b-2604-43a5-885c-9b6ac6da402a",
+    "originType": "local-run",
+    "provenanceStatus": "declared",
+    "startedAt": "2026-12-16T00:45:24.689Z",
+    "finishedAt": "2026-12-16T00:45:24.813Z"
+  },
+  "subject": {
+    "repository": "echolock/demo/payment-service",
+    "revision": "5e778ba8047b0fca9c7466d8541f512396cb1850"
+  },
+  "sourceArtifact": {
+    "name": "node-test-events.jsonl",
+    "digest": "sha256:bf011cc7f6351ba50b00fe46e07ebc8407d0ea865779da292f99d69dcdced13c"
+  },
+  "records": [
+    {
+      "evidenceId": "9e4f1d1b-001",
+      "testId": "auth.test.js::auth: a fresh session validates",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:24.805Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 2
+    },
+    {
+      "evidenceId": "9e4f1d1b-002",
+      "testId": "auth.test.js::auth: an expired session is rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:24.806Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "9e4f1d1b-003",
+      "testId": "auth.test.js::auth: a tampered session is rejected",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:24.806Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 0
+    },
+    {
+      "evidenceId": "9e4f1d1b-004",
+      "testId": "auth.test.js::auth: invalid user ids are refused",
+      "result": "passed",
+      "executedAt": "2026-12-16T00:45:24.807Z",
+      "requirements": [
+        "PAY-1"
+      ],
+      "durationMs": 3
+    }
+  ],
+  "parserWarnings": [],
+  "limitations": [
+    "CONTROLLED TEST ENVIRONMENT: demo service, not production evidence."
+  ]
+}
