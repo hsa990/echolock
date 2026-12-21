@@ -187,7 +187,7 @@ export function App() {
         <div className="sample-strip" role="note"><strong>Sample data.</strong> Real test runs of a demo payment service in a controlled test environment, evaluated by the same engine. Nothing here comes from your Jira project.</div>
       )}
 
-      <form className="scope" onSubmit={(e) => { e.preventDefault(); if (busy) return; if (mode === 'sample') void run('sample', sampleId, ''); else if (revisionOk) void run('live', releaseId, revision); }}>
+      <form className="scope" onSubmit={(e) => { e.preventDefault(); if (busy) return; if (mode === 'sample') void run('sample', sampleId, ''); else if (revisionOk) void run('live', releaseId, revision); if (tab === 'setup' && (mode === 'sample' || revisionOk)) setTab('lab'); }}>
         {mode === 'sample' ? (
           <label className="grow">Release
             <select value={sampleId} onChange={(e) => { const id = e.target.value as SampleId; setSampleId(id); void run('sample', id, ''); }}>
