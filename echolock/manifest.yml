@@ -6,7 +6,7 @@ modules:
       resolver:
         function: resolver
       title: ECHOLOCK
-      layout: native
+      layout: blank
   function:
     - key: resolver
       handler: index.handler

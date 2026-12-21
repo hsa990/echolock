@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { nodeHasher } from '../../src/adapters/node-hasher';
 import { analyze } from '../../src/engine';
 import type { Analysis, ScanInput } from '../../src/engine/types';
-import { buildTopology, connectedIds, layoutTopology, originId, requirementId, UNRESOLVED_ORIGIN_ID, type Layout, type Topology } from '../../src/presentation';
+import { buildTopology, cmpKey, connectedIds, layoutTopology, originId, requirementId, uniqKeys, UNRESOLVED_ORIGIN_ID, type Layout, type Topology } from '../../src/presentation';
 import { loadAllScenarios } from '../support/fixtures';
 import { randomScenario, rng } from '../support/random';
 
@@ -245,4 +245,12 @@ describe('properties over random scenarios', () => {
       }
     }
   }, 30_000);
+});
+
+describe('work item key order', () => {
+  it('orders numerically within a project and stays a total order', () => {
+    expect(['EDGE-10', 'EDGE-9', 'EDGE-11', 'AB-2', 'EDGE-9'].sort(cmpKey)).toEqual(['AB-2', 'EDGE-9', 'EDGE-9', 'EDGE-10', 'EDGE-11']);
+    expect(uniqKeys(['PAY-10', 'PAY-2', 'PAY-10'])).toEqual(['PAY-2', 'PAY-10']);
+    expect(['PAY-1x', 'PAY-2', 'PAY-10'].sort(cmpKey)).toEqual(['PAY-2', 'PAY-10', 'PAY-1x']);
+  });
 });

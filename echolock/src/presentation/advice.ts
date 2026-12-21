@@ -1,7 +1,7 @@
 /** Deterministic next steps derived from engine findings and units. Nothing here changes or predicts a status. */
 import { cmp } from '../engine/analyze';
 import type { Analysis, EvidenceUnit, FetchStatus, Finding, FindingCode, UnitState } from '../engine/types';
-import { uniqSorted } from './topology';
+import { cmpKey, uniqKeys, uniqSorted } from './topology';
 import type { Recommendation } from './types';
 
 type UncertainReason = Extract<UnitState, { kind: 'uncertain' }>['reason'];
@@ -45,7 +45,7 @@ function gather(ctx: Context, units: readonly EvidenceUnit[], keep: (key: string
   const origins = uniqSorted(relevant.flatMap((u) => u.originKeys));
   return {
     units: relevant,
-    requirements: uniqSorted(relevant.flatMap((u) => u.requirements).filter((k) => ctx.status.has(k) && keep(k))),
+    requirements: uniqKeys(relevant.flatMap((u) => u.requirements).filter((k) => ctx.status.has(k) && keep(k))),
     tests: uniqSorted(relevant.map((u) => u.testId)),
     sources: uniqSorted(relevant.flatMap((u) => u.sources)),
     originKey: origins.length === 1 ? origins[0]! : null,
@@ -108,7 +108,7 @@ function staleEvidence(ctx: Context): Recommendation[] {
     const wanted = (u: EvidenceUnit, k: string) => ctx.status.has(k) && (ctx.status.get(k) !== 'PASS') === blocking && !hasCurrentResult(ctx, u, k);
     const units = stale.filter((u) => u.requirements.some((k) => wanted(u, k)));
     if (!units.length) return [];
-    const requirements = uniqSorted(units.flatMap((u) => u.requirements.filter((k) => wanted(u, k))));
+    const requirements = uniqKeys(units.flatMap((u) => u.requirements.filter((k) => wanted(u, k))));
     const { tests, originKey } = gather(ctx, units);
     return [
       {
@@ -132,7 +132,7 @@ function skippedTests(ctx: Context): Recommendation[] {
   const wanted = (u: EvidenceUnit, k: string) => ctx.status.has(k) && ctx.status.get(k) !== 'PASS' && !hasCurrentResult(ctx, u, k);
   const units = skipped.filter((u) => u.requirements.some((k) => wanted(u, k)));
   if (!units.length) return [];
-  const requirements = uniqSorted(units.flatMap((u) => u.requirements.filter((k) => wanted(u, k))));
+  const requirements = uniqKeys(units.flatMap((u) => u.requirements.filter((k) => wanted(u, k))));
   const { tests, originKey } = gather(ctx, units);
   return [
     {
@@ -156,7 +156,7 @@ function concentration(ctx: Context): Recommendation[] {
   const critical = ctx.analysis.withdrawals
     .filter((w) => w.blastRadius.count > 0)
     .map((w) => {
-      const lost = uniqSorted([...w.toFail, ...w.toUnknown]);
+      const lost = uniqKeys([...w.toFail, ...w.toUnknown]);
       const lostSet = new Set(lost);
       const usable = ctx.units.filter((u) => u.state.kind === 'usable' && u.originKeys.includes(w.originKey));
       return { originKey: w.originKey, blast: w.blastRadius, lost, tests: gather(ctx, usable, (k) => lostSet.has(k)).tests };
@@ -265,7 +265,7 @@ function contradictoryMetadata(ctx: Context): Recommendation[] {
 }
 
 function missingEvidence(ctx: Context): Recommendation[] {
-  const requirements = ctx.analysis.baseline.requirements.filter((r) => r.reasons.includes('NO_EVIDENCE')).map((r) => r.key).sort(cmp);
+  const requirements = ctx.analysis.baseline.requirements.filter((r) => r.reasons.includes('NO_EVIDENCE')).map((r) => r.key).sort(cmpKey);
   if (!requirements.length) return [];
   const { complete } = ctx.analysis.scan;
   const has = plural(requirements.length, 'has', 'have');
@@ -319,7 +319,7 @@ const NEEDS_ACCESS: readonly FetchStatus[] = ['unauthorized', 'forbidden', 'not_
 function incompleteScan(ctx: Context): Recommendation[] {
   const { complete, problems } = ctx.analysis.scan;
   if (complete) return [];
-  const requirements = ctx.analysis.baseline.requirements.filter((r) => r.reasons.includes('SCAN_INCOMPLETE')).map((r) => r.key).sort(cmp);
+  const requirements = ctx.analysis.baseline.requirements.filter((r) => r.reasons.includes('SCAN_INCOMPLETE')).map((r) => r.key).sort(cmpKey);
   const denied = uniqSorted(problems.filter((p) => p.kind !== 'search' && NEEDS_ACCESS.includes(p.status)).map((p) => p.ref));
   const steps = [
     ...(denied.length ? [`Check that you can open ${listNames(denied)} in Jira.`] : []),
@@ -387,7 +387,7 @@ function duplicateCopies(ctx: Context): Recommendation[] {
 }
 
 function unmappedRequirements(ctx: Context): Recommendation[] {
-  const keys = uniqSorted(findingsOf(ctx, 'UNMAPPED_REQUIREMENT').map((f) => f.target.replace(/^ref:/, '')));
+  const keys = uniqKeys(findingsOf(ctx, 'UNMAPPED_REQUIREMENT').map((f) => f.target.replace(/^ref:/, '')));
   if (!keys.length) return [];
   const units = ctx.analysis.units.filter((u) => u.requirements.some((k) => keys.includes(k)));
   const tests = uniqSorted(units.map((u) => u.testId));
