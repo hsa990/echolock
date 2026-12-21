@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import type { Analysis } from '../../../../src/engine/types';
 import type { ReleaseInfo, SampleId, ScanStats, ScanView } from '../../../../src/contracts';
 import type { ActivityEvent, Recommendation } from '../../../../src/presentation/types';
+import { SAMPLE_REVISION } from '../../../../src/contracts';
+import { nameFiles } from '../../../../src/presentation';
 import { evidenceExample } from '../../../../src/sample/format-example';
 import { api } from '../api';
 import { dateTime, plural, shortOrigin, shortSha, time } from '../format';
@@ -9,11 +11,11 @@ import { Empty, IssueLink, IssueList, Notice, StatusMark } from './ui';
 
 const PRIORITY = { 1: 'Blocks support', 2: 'Unresolved', 3: 'Improves resilience' } as const;
 
-export function Findings({ a, recs, live, onShow }: { a: Analysis; recs: Recommendation[]; live: boolean; onShow: (nodeId: string) => void }) {
+export function Findings({ a, recs, artifacts, live, onShow }: { a: Analysis; recs: Recommendation[]; artifacts: ScanView['artifacts']; live: boolean; onShow: (nodeId: string) => void }) {
   return (
     <>
       <section aria-labelledby="rec-h">
-        <h2 id="rec-h">What to do next</h2>
+        <h2 id="rec-h">What to do next{recs.length > 0 && ` (${recs.length})`}</h2>
         {recs.length === 0 ? <Empty title="Nothing to act on"><p>No finding in this scan needs a follow-up. That covers recorded evidence only.</p></Empty> : (
           <ol className="recs">
             {recs.map((r) => (
@@ -34,11 +36,11 @@ export function Findings({ a, recs, live, onShow }: { a: Analysis; recs: Recomme
         <p className="fine">ECHOLOCK never changes Jira. A gap counts as closed only after new evidence is attached and the release is reassessed.</p>
       </section>
       <section aria-labelledby="find-h">
-        <h2 id="find-h">All findings ({a.findings.length})</h2>
+        <h2 id="find-h">Every rule that was triggered ({a.findings.length})</h2>
         {a.findings.length > 0 && (
           <div className="table-wrap"><table>
             <thead><tr><th scope="col">Severity</th><th scope="col">Finding</th><th scope="col">Detail</th></tr></thead>
-            <tbody>{a.findings.map((f, i) => <tr key={`${f.code}${f.target}${i}`}><td className={`sev sev-${f.severity}`}>{f.severity}</td><td className="mono">{f.code}</td><td className="wrap">{f.message}</td></tr>)}</tbody>
+            <tbody>{a.findings.map((f, i) => <tr key={`${f.code}${f.target}${i}`}><td className={`sev sev-${f.severity}`}>{f.severity}</td><td className="mono">{f.code}</td><td className="wrap">{nameFiles(f.message, artifacts)}</td></tr>)}</tbody>
           </table></div>
         )}
       </section>
@@ -53,7 +55,7 @@ export function Evidence({ a, view, stats, live }: { a: Analysis; view: ScanView
     <>
       <section aria-labelledby="art-h">
         <h2 id="art-h">Evidence files ({refs.length})</h2>
-        {refs.length === 0 && !a.scan.complete ? <Empty title="No evidence files could be read"><p>The scan is incomplete, so some may exist. See the scan record below.</p></Empty> : refs.length === 0 ? <Empty title="No evidence files found"><p>Attach a file ending in <code>.echolock.json</code> to a work item in this scope.</p></Empty> : (
+        {refs.length === 0 && !a.scan.complete ? <Empty title="No evidence files could be read"><p>The scan is incomplete, so some may exist. See the scan record below.</p></Empty> : refs.length === 0 ? <Empty title="No evidence files found"><p>Attach a file ending in <code>.echolock.json</code> to a work item in this scope. If you have just attached one, wait a moment and choose Reassess: Jira search can lag behind.</p></Empty> : (
           <div className="table-wrap"><table>
             <thead><tr><th scope="col">File</th><th scope="col">Work item</th><th scope="col">Used as</th><th scope="col">Execution</th><th scope="col">Tests</th></tr></thead>
             <tbody>
@@ -130,10 +132,27 @@ const KITS: { id: SampleId; label: string }[] = [
 ];
 const KEY_RE = /^[A-Z][A-Z0-9_]{0,9}-[1-9][0-9]{0,8}$/;
 
-export function Setup({ releases, projectKey, suggestedKeys }: { releases: ReleaseInfo[]; projectKey: string; suggestedKeys: string[] }) {
-  const [keys, setKeys] = useState<string[]>(() => [0, 1, 2].map((i) => suggestedKeys[i] ?? ''));
-  const [kit, setKit] = useState<SampleId>('redundant');
-  const [out, setOut] = useState<{ targetRevision: string; files: { filename: string; content: string }[] } | null>(null);
+export interface SetupState {
+  /** null until the user types a key or prepares files. */
+  keys: string[] | null;
+  kit: SampleId;
+  out: { targetRevision: string; files: { filename: string; content: string }[] } | null;
+}
+export const NEW_SETUP: SetupState = { keys: null, kit: 'redundant', out: null };
+
+interface SetupProps {
+  state: SetupState;
+  onState: Dispatch<SetStateAction<SetupState>>;
+  /** Set while sample data is showing. */
+  onJiraData: (() => void) | null;
+  releases: ReleaseInfo[];
+  projectKey: string;
+  suggestedKeys: string[];
+}
+
+export function Setup({ state, onState, onJiraData, releases, projectKey, suggestedKeys }: SetupProps) {
+  const { kit, out } = state;
+  const keys = state.keys ?? [0, 1, 2].map((i) => suggestedKeys[i] ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const valid = keys.every((k) => KEY_RE.test(k)) && new Set(keys).size === 3;
@@ -145,18 +164,20 @@ export function Setup({ releases, projectKey, suggestedKeys }: { releases: Relea
     setError(null);
     const r = await api.kit(kit, keys);
     setBusy(false);
-    if (r.ok) setOut(r);
-    else { setOut(null); setError(r.error.message); }
+    onState({ keys, kit, out: r.ok ? r : null });
+    if (!r.ok) setError(r.error.message);
   }
   return (
     <section aria-labelledby="setup-h" className="setup">
       <h2 id="setup-h">Set up a release in {projectKey || 'this project'}</h2>
       <p className="lede">ECHOLOCK only reads Jira, so you create these items yourself. It takes about five minutes.</p>
+      {onJiraData && <Notice quiet tone="warning" title="You are viewing sample data" action={<button type="button" onClick={onJiraData}>Switch to Jira data</button>}>Analyze reads the sample, not the release you set up here, until you switch.</Notice>}
       <ol className="steps">
         <li>
           <h3>Create a release</h3>
-          <p>In Jira, open Releases and create a version. Put the full git SHA you are about to ship in its description:</p>
-          <Copy text={`echolock-revision: ${out?.targetRevision ?? '<full 40-character git SHA>'}`} />
+          <p>In Jira, open Releases and create a version. Its description tells ECHOLOCK which commit you are shipping. To try the sample files from step 3, use the commit they were recorded for:</p>
+          <Copy text={`echolock-revision: ${SAMPLE_REVISION}`} />
+          <p>For your own evidence, use the full 40-character git SHA that you tested.</p>
           {releases.length > 0 && <p className="fine">Releases visible to you: {releases.slice(0, 6).map((r) => `${r.name} (${r.declaredRevision ? shortSha(r.declaredRevision) : r.revisionProblem === 'ambiguous' ? 'two different revisions declared' : 'no revision declared'})`).join(', ')}</p>}
         </li>
         <li>
@@ -172,9 +193,9 @@ export function Setup({ releases, projectKey, suggestedKeys }: { releases: Relea
             <p>These come from real runs of a small demo payment service in a controlled test environment. Enter three of your requirement keys and ECHOLOCK writes them into the files.</p>
             <div className="kit-keys">
               {NAMES.map((n, i) => (
-                <label key={n}>{n}<input className="mono" value={keys[i]} placeholder={`${projectKey || 'KEY'}-${i + 1}`} spellCheck={false} disabled={busy} onChange={(e) => { setKeys(keys.map((k, j) => (j === i ? e.target.value.trim().toUpperCase() : k))); setOut(null); }} aria-invalid={keys[i] !== '' && !KEY_RE.test(keys[i]!)} /></label>
+                <label key={n}>{n}<input className="mono" value={keys[i]} placeholder={`${projectKey || 'KEY'}-${i + 1}`} spellCheck={false} disabled={busy} onChange={(e) => onState({ kit, out: null, keys: keys.map((k, j) => (j === i ? e.target.value.trim().toUpperCase() : k)) })} aria-invalid={keys[i] !== '' && !KEY_RE.test(keys[i]!)} /></label>
               ))}
-              <label>Evidence set<select value={kit} disabled={busy} onChange={(e) => { setKit(e.target.value as SampleId); setOut(null); }}>{KITS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>
+              <label>Evidence set<select value={kit} disabled={busy} onChange={(e) => onState({ ...state, kit: e.target.value as SampleId, out: null })}>{KITS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>
               <button type="button" className="primary" aria-disabled={busy} disabled={!valid} onClick={() => { if (!busy) void build(); }}>{busy ? 'Preparing…' : 'Prepare files'}</button>
             </div>
             {!valid && <p className="fine">Enter three different work item keys, for example {projectKey || 'PAY'}-1.</p>}
@@ -190,6 +211,7 @@ export function Setup({ releases, projectKey, suggestedKeys }: { releases: Relea
         </li>
         <li>
           <h3>Run the experiment</h3>
+          <p>Come back to this page, choose <strong>Jira data</strong> and your release at the top, then Analyze. If the release is not in the list, choose <strong>Refresh releases</strong>. If something else you just added is missing, wait a moment and choose Reassess: Jira search can lag behind.</p>
           <p>With the set <strong>Two full executions</strong>, attach only <code>run-all-1.echolock.json</code> and analyze the release: every requirement is supported, and withdrawing that one execution removes all of it. Keep this page open, attach <code>run-all-2.echolock.json</code> in a second browser tab, then come back and choose Reassess. Resilience changes only if the new evidence is usable.</p>
         </li>
       </ol>

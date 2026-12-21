@@ -15,7 +15,7 @@ const res = (status: number, body: unknown, headers: Record<string, string> = {}
 export class FakeJira {
   calls: { op: string; arg: string; user: string }[] = [];
   /** key: "search:requirements:<page>" | "search:evidence:<page>" | "att:<id>" | "versions:<page>" | "version:<id>" → queued statuses (then success). */
-  failures = new Map<string, Array<number | 'hang' | 'throw-consent'>>();
+  failures = new Map<string, Array<number | 'hang' | 'throw-consent' | 'throw-proxy'>>();
   /** Every JQL string received. */
   jql: string[] = [];
   /** Emulates JQL resolving a number to a version NAME before an id. */
@@ -46,6 +46,8 @@ export class FakeJira {
     const q = this.failures.get(key);
     if (!q || !q.length) return null;
     const s = q.shift()!;
+    // The shape @forge/api throws when its proxy, not Jira, fails.
+    if (s === 'throw-proxy') throw Object.assign(new Error('Forge platform failed to process runtime HTTP request - 502 - UPSTREAM'), { name: 'PROXY_ERR', status: 502, errorCode: 'UPSTREAM' });
     if (s === 'hang' || s === 'throw-consent') return s;
     return res(s, { errorMessages: ['scripted'] }, s === 429 ? { 'retry-after': '0.01' } : {});
   }

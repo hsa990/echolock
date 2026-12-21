@@ -49,6 +49,9 @@ export const SAMPLES: Record<SampleId, { release: string; title: string; descrip
   failing: { release: 'Payments 2.7-rc', title: 'Failing test', description: 'One audit test fails at the target revision.' },
 };
 
+/** The revision that every sample and starter file was recorded for (checked by tests/unit/sample.test.ts). */
+export const SAMPLE_REVISION = '803c8743c1d676dba88a1e843a85dad93e8dcca5';
+
 /** resolver 'kit', payload { sampleId, requirementKeys: [auth, payments, audit] } */
 export type KitResponse =
   | { ok: true; targetRevision: string; files: { filename: string; content: string }[] }

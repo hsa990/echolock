@@ -104,7 +104,7 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
               <dt>Execution id</dt><dd className="mono wrap">{origin.executionId}</dd>
               <dt>Producer</dt><dd className="mono wrap">{origin.namespace}</dd>
               <dt>Type</dt><dd>{origin.originType}</dd>
-              <dt>Artifacts</dt><dd>{origin.attachments.map((r) => <div key={r}><span className="mono wrap">{view.artifacts[r]?.filename ?? r}</span></div>)}</dd>
+              <dt>Evidence files</dt><dd>{origin.attachments.map((r) => <div key={r}><span className="mono wrap">{view.artifacts[r]?.filename ?? r}</span></div>)}</dd>
               <dt>Supports</dt><dd>{origin.supports.length ? <IssueList keys={origin.supports} live={live} /> : 'No supported requirement'}</dd>
             </dl>
             <p className={origin.blast.count ? 'callout bad' : 'callout'}>
