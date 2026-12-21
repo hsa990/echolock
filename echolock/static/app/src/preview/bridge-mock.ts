@@ -1,38 +1,72 @@
 /**
  * LOCAL PREVIEW ONLY. Stands in for @forge/bridge so the UI can be exercised without Jira.
- * It runs the REAL engine on the generated controlled-test evidence (fixtures/evidence/generated).
+ * It runs the REAL resolver handlers and engine against an in-memory Jira double.
  */
-import { analyze } from '../../../../src/engine';
+import { SAMPLES, type SampleId } from '../../../../src/contracts';
+import { createReleasesHandler } from '../../../../src/resolver/releases';
+import { createKitHandler, createSampleHandler } from '../../../../src/resolver/sample';
+import { createScanHandler } from '../../../../src/resolver/scan';
+import { buildKit } from '../../../../src/sample';
+import { FakeJira, type FakeIssue } from '../../../../tests/support/fake-jira';
 import { sha256Hex } from './sha256';
 
-const files = import.meta.glob('../../../../fixtures/evidence/generated/*/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const enc = new TextEncoder();
+const SUMMARIES = ['Authentication and session validation', 'Payment input validation', 'Audit-log generation'];
+let nextAttachment = 90001;
 
-export const PREVIEW_SCENARIOS = [...new Set(Object.keys(files).map((p) => p.split('/').at(-2)!))].sort();
-let current = PREVIEW_SCENARIOS[0]!;
-export function setPreviewScenario(name: string) { current = name; }
-export function previewTargetRevision(): string {
-  return JSON.parse(files[Object.keys(files).find((p) => p.includes(`/${current}/scenario.json`))!]!).targetRevision;
+function build(): FakeJira {
+  const issues: FakeIssue[] = [];
+  const versions = (Object.keys(SAMPLES) as SampleId[]).map((id, v) => {
+    const versionId = String(10100 + v);
+    const keys = SUMMARIES.map((_, i) => `PAY-${v * 10 + i + 1}`);
+    const kit = buildKit(id, keys);
+    keys.forEach((key, i) => issues.push({ key, summary: SUMMARIES[i], labels: ['echolock-requirement'], statusCategory: 'done', fixVersions: [versionId] }));
+    issues.push({ key: `PAY-${v * 10 + 9}`, summary: 'Release evidence', fixVersions: [versionId], attachments: kit.files.map((f) => ({ id: String(nextAttachment++), filename: f.filename, bytes: enc.encode(f.content) })) });
+    return { id: versionId, name: SAMPLES[id].release, description: `Preview release.\necholock-revision: ${kit.targetRevision}` };
+  });
+  versions.push({ id: '10200', name: 'Payments 3.0', description: 'No revision yet' });
+  return new FakeJira(issues, undefined, versions);
+}
+let jira = build();
+
+export const CONDITIONS = {
+  normal: 'Normal',
+  'second-run': 'Second full run attached to 2.4',
+  forbidden: 'One attachment forbidden (403)',
+  'rate-limited': 'Rate limited (429)',
+  malformed: 'Malformed file in 2.4',
+  empty: 'Empty project',
+  crash: 'Resolver throws',
+} as const;
+export type Condition = keyof typeof CONDITIONS;
+let condition: Condition = 'normal';
+
+export function setPreviewCondition(c: Condition) {
+  condition = c;
+  nextAttachment = 90001;
+  jira = c === 'empty' ? new FakeJira([]) : build();
+  const evidence = jira.issues.find((i) => i.key === 'PAY-9');
+  if (c === 'second-run') evidence?.attachments?.push({ id: '90999', filename: 'second-run.echolock.json', bytes: enc.encode(buildKit('redundant', ['PAY-1', 'PAY-2', 'PAY-3']).files[1]!.content) });
+  if (c === 'malformed') evidence?.attachments?.push({ id: '90998', filename: 'broken.echolock.json', bytes: enc.encode('{"schemaVersion": "echolock.evidence/v1"') });
 }
 
-export async function invoke(name: string, payload: { targetRevision: string | null }) {
-  if (name !== 'scan') throw new Error('unknown resolver');
-  const prefix = Object.keys(files).find((p) => p.includes(`/${current}/scenario.json`))!;
-  const meta = JSON.parse(files[prefix]!);
-  const dir = prefix.slice(0, prefix.lastIndexOf('/'));
-  const t0 = performance.now();
-  const analysis = analyze({
-    scope: { kind: 'project', key: 'PAY', label: `Preview: ${current}` },
-    targetRevision: payload.targetRevision,
-    requirements: meta.requirements.map((key: string) => ({ key, summary: ({ 'PAY-1': 'Authentication and session validation', 'PAY-2': 'Payment input validation', 'PAY-3': 'Audit-log generation' } as Record<string, string>)[key] })),
-    attachments: meta.attachments.map((a: any) => {
-      const bytes = enc.encode(files[`${dir}/${a.file}`]!);
-      return { issueKey: a.issueKey, attachmentId: a.attachmentId, filename: a.file, size: bytes.byteLength, fetchStatus: 'ok', bytes };
-    }),
-    access: { complete: true, problems: [] },
-    evaluatedAt: new Date().toISOString(),
-  }, { sha256Hex });
-  return { ok: true, analysis, stats: { requests: 0, retries: 0, elapsedMs: 0, requirementPages: 0, evidencePages: 0, engineMs: Math.round((performance.now() - t0) * 10) / 10 } };
+const deps = { gatewayFor: () => jira.gatewayFor('preview'), hasher: { sha256Hex }, now: () => new Date(), requestId: () => 'preview' };
+const handlers: Record<string, (r: { payload: unknown; context: never }) => Promise<unknown>> = {
+  releases: createReleasesHandler(deps),
+  scan: createScanHandler(deps),
+  sample: createSampleHandler(deps),
+  kit: createKitHandler(deps),
+};
+
+export async function invoke(name: string, payload: unknown) {
+  await new Promise((r) => setTimeout(r, 250));
+  if (condition === 'crash' && name === 'scan') throw new Error('There was an error invoking the function');
+  if (condition === 'forbidden') jira.failures.set('att:90001', [403]);
+  if (condition === 'rate-limited') jira.failures.set('search:evidence:1', [429, 429, 429, 429]);
+  const context = { accountId: 'preview', cloudId: 'preview', extension: { project: { key: 'PAY', id: FakeJira.projectId('PAY') } } } as never;
+  return handlers[name]!({ payload, context });
 }
-export const view = { getContext: async () => ({ accountId: 'preview', extension: { project: { key: 'PAY' } } }) };
+export const view = {
+  theme: { enable: async () => { document.documentElement.dataset.colorMode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } },
+};
 export const router = { open: async (url: string) => console.info('[preview] router.open', url) };
