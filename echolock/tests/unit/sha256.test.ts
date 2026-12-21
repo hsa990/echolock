@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { sha256Hex } from '../../static/validation-ui/src/preview/sha256';
+import { sha256Hex } from '../../static/app/src/preview/sha256';
 import { rng } from '../support/random';
 
 describe('preview SHA-256', () => {

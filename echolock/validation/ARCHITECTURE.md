@@ -14,7 +14,7 @@ Jira Cloud (user's permissions)                     Forge (Atlassian-hosted, no 
                                               └───────────────▲───────────────────────────────┘
                                                               │ invoke('scan')
                                               ┌───────────────┴───────────────────────────────┐
-                                              │ Custom UI (React) static/validation-ui          │
+                                              │ Custom UI (React) static/app          │
                                               │  jira:projectPage — summary, origins, withdraw, │
                                               │  before/after, findings, remediation, limits    │
                                               └───────────────────────────────────────────────┘
@@ -28,7 +28,7 @@ Jira Cloud (user's permissions)                     Forge (Atlassian-hosted, no 
 | Engine | `src/engine/` | schema only | Pure, deterministic, no I/O, no clock (evaluatedAt injected), hasher injected. Runs in Node and the browser. |
 | Adapter | `src/adapters/jira.ts`, `node-hasher.ts` | engine types | Read-only gateway interface; mocked in tests. |
 | Resolver | `src/resolver/scan.ts`, `index.ts` | adapter, engine, @forge/* | Testable core + thin Forge binding. Stateless per invocation. |
-| UI | `static/validation-ui/` | @forge/bridge, React | Production build → `build/` (Forge resource). `--mode preview-local` swaps the bridge for an in-browser mock that runs the real engine on generated evidence; never deployed. |
+| UI | `static/app/` | @forge/bridge, React | Production build → `build/` (Forge resource). `--mode preview-local` swaps the bridge for an in-browser mock that runs the real engine on generated evidence; never deployed. |
 | Demo | `demo/payment-service`, `demo/evidence-generator` | node:test | Real executions → real manifests (controlled test environment). |
 
 No separate backend service, no database, no storage scope (nothing is persisted), no external calls.

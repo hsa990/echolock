@@ -18,7 +18,7 @@ src/schemas/                 echolock.evidence/v1 strict schema + limits
 src/engine/                  pure deterministic engine (no Forge/React imports)
 src/adapters/                read-only Jira gateway (pagination, budgets, retries) + SHA-256
 src/resolver/                Forge resolver (context-only tenancy) + testable core
-static/validation-ui/        Custom UI (React); `--mode preview-local` runs the engine in-browser on demo evidence
+static/app/        Custom UI (React); `--mode preview-local` runs the engine in-browser on demo evidence
 demo/payment-service/        harmless demo service with real node:test suites (controlled test environment)
 demo/evidence-generator/     runs the suites, writes manifests; builds scenarios A–H
 fixtures/scenarios/          36 predefined benchmark scenarios (expectations written before the engine)
@@ -62,7 +62,7 @@ node demo/evidence-generator/generate.mjs --suites auth,payments --out /tmp/run.
 Local UI preview with the real engine (clearly bannered "LOCAL PREVIEW — not connected to Jira"):
 
 ```bash
-npx vite --config static/validation-ui/vite.config.ts --mode preview-local
+npx vite --config static/app/vite.config.ts --mode preview-local
 ```
 
 Then open http://localhost:5178, pick a scenario, press **Withdraw** on an origin, then **Restore baseline**.
@@ -75,7 +75,7 @@ Outputs: `validation/results/test-run.txt`, `benchmark.json`, `performance.json`
 2. Create an API token at id.atlassian.com → Security → API tokens, then run `npx forge login`.
 3. Get a Jira Cloud developer site (Forge "getting started" docs link a free developer site).
 4. `npx forge register` (replaces the placeholder `app.id` in `manifest.yml`).
-5. `npx vite build --config static/validation-ui/vite.config.ts`
+5. `npx vite build --config static/app/vite.config.ts`
 6. `npx forge lint && npx forge deploy`
 7. `npx forge install --product jira --site <your-site>.atlassian.net`
 8. Seed a test project with key `PAY`: issues PAY-1, PAY-2, PAY-3 labelled `echolock-requirement`; one or more

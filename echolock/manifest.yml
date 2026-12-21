@@ -1,4 +1,4 @@
-# ECHOLOCK Phase 0 validation spike. Read-only, runs as the current user, no egress.
+# ECHOLOCK. Read-only, runs as the current user, no egress.
 # app.id is a placeholder until `forge register` is run by an authenticated developer.
 modules:
   jira:projectPage:
@@ -13,7 +13,7 @@ modules:
       handler: index.handler
 resources:
   - key: main
-    path: static/validation-ui/build
+    path: static/app/build
 permissions:
   scopes:
     - read:jira-work

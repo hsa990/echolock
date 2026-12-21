@@ -241,7 +241,7 @@ export function normalize(input: ScanInput, hasher: Hasher): NormalizedScan {
       findings.push(finding('UNRESOLVED_PROVENANCE', `att:${pm.ref}`, `Manifest ${pm.ref} has no resolvable recorded origin (namespace, execution ID or provenance status missing). Its evidence stays UNKNOWN.`));
     }
     if (pm.claimedAuthenticated) {
-      findings.push(finding('AUTHENTICATION_CLAIM_UNVERIFIED', `att:${pm.ref}`, `Manifest ${pm.ref} claims authenticated provenance; Phase 0 cannot verify signatures, so it is treated as declared.`));
+      findings.push(finding('AUTHENTICATION_CLAIM_UNVERIFIED', `att:${pm.ref}`, `Manifest ${pm.ref} claims authenticated provenance; ECHOLOCK cannot verify signatures, so it is treated as declared.`));
     }
     if (input.targetRevision !== null && rev === null) {
       findings.push(finding('REVISION_UNCHECKED', `att:${pm.ref}`, `Manifest ${pm.ref} does not state a subject revision.`));
@@ -495,7 +495,7 @@ function buildRemediation(
 const STATIC_LIMITATIONS = [
   'Evaluates policy satisfaction for recorded evidence only. It is not a statement of software safety, security, regulatory compliance or evidence authenticity.',
   'The only failure dimension modelled is the recorded execution origin (producer namespace + execution ID). Shared test suites, pipelines, infrastructure, credentials and operators are NOT modelled; different origins are not assumed independent.',
-  'Provenance is declared by the manifest producer and is not cryptographically verified in Phase 0.',
+  'Provenance is declared by the manifest producer and is not cryptographically verified.',
   'Resilience is a deterministic coverage measure, not a probability of failure.',
   'Simulation is counterfactual and read-only. No Jira data is changed.',
 ];
