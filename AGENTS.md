@@ -22,7 +22,7 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 |---|---|
 | Phase 0 validation | Complete. Verdict **REWORK (conditional)**: `echolock/validation/DECISION.md` |
 | Policy | `fail-dominant/v2`, specified in `echolock/validation/TEST_PLAN.md` §2 |
-| Tests | 488 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
+| Tests | 491 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
 | Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
 | Live Forge validation | **BLOCKED** until `npx forge login`. Not deployed, not installed, never run against real Jira |
 | Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |

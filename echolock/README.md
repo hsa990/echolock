@@ -82,7 +82,8 @@ npm run test:demo
 npm run build
 ```
 
-The suites cover the engine, 36 scenarios whose expected results were written before the engine, the Jira adapter
+The suites cover the engine, 36 scenarios (32 with expected results
+written before the engine, 4 added before the policy v2 change), the Jira adapter
 against a fake Jira, security properties, the presentation layer and the tools. See
 [validation/VALIDATION_REPORT.md](validation/VALIDATION_REPORT.md) for the Phase 0 record.
 

@@ -13,7 +13,7 @@
 
 Before a release, teams check that every requirement is verified. Jira can say yes for all of them while every
 "verified" traces back to one test run on one machine. If that run used the wrong environment, a stale cache or a
-broken runner, the whole case for shipping falls at once, and no dashboard shows it. Coverage counts proof. It does not
+broken runner, the whole case for shipping falls at once, and a coverage figure does not show it. Coverage counts proof. It does not
 say how much of it you can afford to lose.
 
 ## What it does
@@ -41,9 +41,9 @@ Forge Custom UI (React) with a Forge resolver on Node 24. All Jira access is `as
 user's browser. The engine is a pure TypeScript function with a written policy: a test counts only if it passed, at the
 target revision, with a recorded origin. A recorded failure always wins, and withdrawing an execution can never hide it.
 
-We wrote the expected results for 36 scenarios before the engine. Then evidence from a real demo run with a failing test
-exposed a mistake in our first policy: it let a requirement pass despite the failure. We changed the written policy and the
-expected results first, and the engine after.
+We wrote the expected results for 32 scenarios before the engine. Then evidence from a real demo run with a failing test
+exposed a mistake in our first policy: it let a requirement pass despite the failure. We changed the written policy first,
+corrected the affected expected results and added four scenarios, and changed the engine after.
 
 ## How it meets the technology requirement
 
@@ -57,8 +57,9 @@ scan incomplete, shows UNKNOWN rather than FAIL, and withholds the resilience fi
 
 ## What is original
 
-Withdrawing one element and measuring the damage is an old idea in reliability engineering. We have not seen it applied
-to verification evidence inside Jira, and we claim nothing broader than that.
+Withdrawing one element and measuring the damage is an old idea in reliability engineering. Coverage tools
+such as Xray and TestWarden report whether requirements have passing results. In their public material we found no
+automatic withdrawal of each recorded execution, and we claim nothing broader than that.
 
 ## Limits
 
@@ -77,6 +78,7 @@ Signed evidence, so that origins can be verified and not only declared, and losi
 3. **One minute, no setup:** choose **Try it with sample data**, withdraw the execution, restore, then open **Compare
    releases** and choose Payments 2.6.
 4. **Five minutes, your own Jira data:** open **Setup** and follow the steps. The app writes sample evidence files for
-   your own work item keys. Attach the first, analyze, attach the second, and choose **Reassess**.
+   your own work item keys. Attach the first and analyze. Keep ECHOLOCK open, attach the second in another browser tab,
+   then return and choose **Reassess**.
 
 No account with us, no credentials and no external service are needed.

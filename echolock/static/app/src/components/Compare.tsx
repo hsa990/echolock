@@ -31,7 +31,7 @@ export function Compare({ live, releases, currentId, current, other, otherId, bu
       <header className="cmp-head">
         <h2 id="cmp-h">Compare two releases</h2>
         <label>Compare with
-          <select value={otherId} disabled={busy || rest.length === 0} onChange={(e) => onPick(e.target.value)}>
+          <select value={otherId} disabled={rest.length === 0} onChange={(e) => onPick(e.target.value)}>
             <option value="" disabled>{rest.length ? 'Choose a release' : 'No other release'}</option>
             {rest.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
@@ -54,7 +54,7 @@ function Side({ scan, onOpen }: { scan: OkScan; onOpen?: () => void }) {
   const topology = useMemo(() => buildTopology(a, null), [a]);
   const cov = coverageReading(a);
   const res = resilienceReading(a);
-  const max = a.resilience.maxBlastRadius;
+  const max = a.scan.complete ? a.resilience.maxBlastRadius : null;
   return (
     <article className="cmp-side">
       <header><h3>{scan.view.release?.name ?? `Project ${a.scope.key}`}</h3>{onOpen ? <button type="button" onClick={onOpen}>Open in stress lab</button> : <span className="tag">Current</span>}</header>

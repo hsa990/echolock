@@ -57,9 +57,12 @@ customer or production data, and it does not come from your Jira project.
 
 ### Fix it and check again
 
-1. Attach `run-all-2.echolock.json` to `Verification evidence`. It is a second, separate run of the same tests.
-2. In ECHOLOCK, choose **Reassess**. Resilience is now 100%: either run can be withdrawn and every requirement keeps
+1. Keep ECHOLOCK open. In a **second browser tab**, attach `run-all-2.echolock.json` to `Verification evidence`. It is a
+   second, separate run of the same tests.
+2. Return to the ECHOLOCK tab and choose **Reassess**. Resilience is now 100%: either run can be withdrawn and every requirement keeps
    its support.
+
+If you left or reloaded the page, choose **Analyze** instead. You see the new figure, without the before-and-after notice.
 
 ## If the result is not what you expect
 

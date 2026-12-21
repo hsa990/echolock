@@ -11,14 +11,15 @@ experiment in the first three minutes. Speak the lines in the right column; do w
 | 1:00 | Click the execution; the graph highlights | "This is the evidence graph. On the left, the run. In the middle, its results. On the right, what we promised to verify." |
 | 1:15 | Click Withdraw | "Suppose that run can't be trusted: wrong environment, bad runner, stale cache. I withdraw it. This is a simulation. Jira does not change." |
 | 1:30 | Before and after table | "All three requirements lose support, and each one says why. Now restore." |
-| 1:50 | Jira: attach `run-all-2.echolock.json` to the evidence item | "The fix isn't a new checklist. It's a second, separate run. I attach its evidence to the same release." |
+| 1:50 | Keep ECHOLOCK open. In a second browser tab, attach `run-all-2.echolock.json` to the evidence item, then return | "The fix isn't a new checklist. It's a second, separate run. I attach its evidence to the same release." |
 | 2:15 | Reassess; "resilience 0% → 100%" | "Same coverage. Now either run can be lost and every requirement still stands." |
-| 2:40 | Compare releases: 2.4-style beside 2.6 | "Two releases that look the same on a dashboard, and are not the same risk." |
-| 3:05 | Payments 2.7-rc: one FAIL; withdraw its execution | "It can't be gamed by removing bad news. This release has a failing test. Withdraw the run that recorded it, and the failure stays." |
+| 2:40 | Click **Sample data** (opens Payments 2.4 at 0%), then **Compare releases**, then choose Payments 2.6 | "These are the built-in samples, from real runs of a demo service. Two releases with the same coverage, and not the same risk." |
+| 3:05 | Still in Sample data: **Stress lab**, set Release to Payments 2.7-rc, withdraw its execution | "It can't be gamed by removing bad news. This release has a failing test. Withdraw the run that recorded it, and the failure stays." |
 | 3:30 | Findings tab | "Each finding names the requirement, the tests and the next step. No AI scores anything. The same input always gives the same answer." |
-| 3:50 | Evidence tab, then Setup tab | "It shows what it read and what it couldn't. If something is missing, it withholds the number instead of guessing. Teams bring their own results from JUnit." |
+| 3:50 | Evidence tab, then Setup tab | "It shows what it read and what it couldn't. If something is missing, it withholds the number instead of guessing. Setup shows the file format, so teams can bring their own results." |
 | 4:10 | README architecture diagram | "One read-only permission. No storage, no external calls. Everything runs on Forge." |
-| 4:20 | Back to the readout | "It doesn't prove software is safe. It shows how much of your proof you can afford to lose. ECHOLOCK. Stress-test your proof before you ship." |
+| 4:20 | Click **Jira data**, Analyze, end on the readout | "It doesn't prove software is safe. It shows how much of your proof you can afford to lose. ECHOLOCK. Stress-test your proof before you ship." |
 
-Before recording: use a clean browser profile, 125% zoom, English Jira, no personal data visible. Attach only the first
+Before recording: move the work items in Payments 2.4 to Done by hand. Get `run-all-1` and `run-all-2` from **Setup >
+Prepare files** (Two full executions) with this project's own keys, or use the seeder and its `--add-evidence` option. Use a clean browser profile, 125% zoom, English Jira, no personal data visible. Attach only the first
 run to Payments 2.4 so that the 0% → 100% change happens live. Check the figures against the screen, not this script.

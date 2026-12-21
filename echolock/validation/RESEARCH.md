@@ -38,7 +38,7 @@ inside Jira. A measurement layer on top of Xray/TestWarden-style evidence, not a
 
 | Attack | Answer / status |
 |---|---|
-| "Xray coverage with a filter." | The sweep is automatic over every origin, origins come from recorded provenance, byte copies are de-duplicated. Benchmark: attachment counting gets N−1 wrong in 8/23 comparable scenarios (`results/benchmark.json`). Needs a live demo where coverage says 100 % and ECHOLOCK shows 0 %. |
+| "Xray coverage with a filter." | The sweep is automatic over every origin, origins come from recorded provenance, byte copies are de-duplicated. Benchmark: attachment counting gets N−1 wrong in 9/27 comparable scenarios (`results/benchmark.json`). Needs a live demo where coverage says 100 % and ECHOLOCK shows 0 %. |
 | "Origin labels are self-declared; one pipeline can claim two names." | **Correct and unsolved in Phase 0.** Provenance is *declared*; a manifest claiming `authenticated` is downgraded. Only byte-identical copies and same-source-digest conflicts are caught. Real verification needs signed attestations (SLSA/in-toto) — future work. |
 | "in-toto thresholds already require independent producers." | Yes, as a static gate on supply-chain steps. ECHOLOCK measures how much requirement coverage depends on each recorded origin inside Jira. |
 | "Who feels this pain?" | **[TO CONFIRM]** — no user interviews were conducted in Phase 0. |

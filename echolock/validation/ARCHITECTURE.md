@@ -6,9 +6,10 @@ Jira Cloud (user's permissions)                     Forge (Atlassian-hosted, no 
 │ issues labelled               │◄────────────│ src/resolver/index.ts  (only file using @forge/api)
 │   echolock-requirement        │  read-only  │   └─ createScanHandler  src/resolver/scan.ts   │
 │ issues with *.echolock.json   │             │        • tenant/user/project from Forge context │
-│   attachments                 │             │        • payload: targetRevision only (strict)  │
+│   attachments                 │             │        • payload: revision, releaseId (strict)  │
 └──────────────────────────────┘             │   └─ collectProjectScan src/adapters/jira.ts    │
-                                              │        • 2 read ops: search/jql, attachment     │
+                                              │        • 4 read ops: search, attachment,        │
+                                              │          project versions, version              │
                                               │        • pagination, budgets, retries, timeouts │
                                               │   └─ analyze()          src/engine/ (pure)      │
                                               └───────────────▲───────────────────────────────┘
@@ -63,11 +64,11 @@ object, which the engine never mutates (tested).
 executedAt, requirements[], durationMs}], parserWarnings[], limitations[]. Jira issue ID, attachment ID and the
 artifact SHA-256 are added by the adapter/engine, not trusted from the file.
 
-## Known architectural limits (Phase 0)
+## Known architectural limits
 
-- Requirements = issues labelled `echolock-requirement` in the current project; evidence = `*.echolock.json`
-  attachments on any issue in the project. No release/version scoping yet.
-- Target revision is typed by the user per scan; not stored.
+- Requirements = issues labelled `echolock-requirement` in the chosen release (Fix version) or the whole project;
+  evidence = `*.echolock.json` attachments on any issue in the same scope.
+- Target revision is read from the release description (`echolock-revision: <sha>`) or typed per scan; not stored.
 - Requirements the user cannot see are absent, not reported (Jira does not reveal them).
 - Engine runs in the resolver (25 s limit, 5 MB response). Moving it to the browser is possible (pure engine,
   verified sync SHA-256) if live latency requires it.

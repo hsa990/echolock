@@ -5,7 +5,7 @@ import type { Recommendation, Topology } from '../../../../src/presentation/type
 import { describeTransition } from '../../../../src/presentation';
 import { coverageReading, headline, plural, resilienceReading, shortExec, shortOrigin, shortSha, type Reading } from '../format';
 import { Graph } from './Graph';
-import { Empty, IssueLink, IssueList, Notice, StatusMark } from './ui';
+import { Empty, focusSoon, IssueLink, IssueList, Notice, StatusMark } from './ui';
 
 function Dial({ label, r, was }: { label: string; r: Reading; was?: string }) {
   return (
@@ -18,32 +18,35 @@ function Dial({ label, r, was }: { label: string; r: Reading; was?: string }) {
 }
 
 /** The gap between coverage and resilience is the product, so they sit side by side at the same size. */
-export function Readout({ a, sim }: { a: Analysis; sim: WithdrawalResult | null }) {
+export function Readout({ a, name, sim }: { a: Analysis; name: string; sim: WithdrawalResult | null }) {
   const cov = coverageReading(a);
-  const max = a.resilience.maxBlastRadius;
+  // "Loses 0 of 3" would be the withheld resilience in another form.
+  const max = a.scan.complete ? a.resilience.maxBlastRadius : null;
+  const res = resilienceReading(a);
   const critical = a.withdrawals.filter((w) => w.blastRadius.count > 0).length;
   const left = sim ? sim.after.filter((r) => r.status === 'PASS').length : 0;
   const total = a.baseline.counts.total;
   const provenance = a.findings.filter((f) => ['PROVENANCE_CONFLICT', 'UNRESOLVED_PROVENANCE', 'AUTHENTICATION_CLAIM_UNVERIFIED', 'CONTRADICTORY_METADATA'].includes(f.code)).length;
   return (
     <section className="readout" aria-label="Evidence health">
-      <p className="headline" aria-live="polite">
+      <p className="headline">
         {sim
           ? sim.blastRadius.count
             ? `${plural(sim.blastRadius.count, 'requirement loses', 'requirements lose')} support when this execution is withdrawn.`
-            : 'Every supported requirement keeps its support without this execution.'
+            : a.scan.complete ? 'Every supported requirement keeps its support without this execution.' : 'In the data that could be read, no requirement loses support.'
           : headline(a)}
       </p>
       <dl className="dials">
         <Dial label={sim ? 'Supported requirements' : 'Baseline coverage'} was={sim ? `${a.baseline.counts.pass}/${total}` : undefined}
-          r={sim ? { value: `${left}/${total}`, note: 'still supported in this simulation', tone: sim.blastRadius.count ? 'bad' : 'good' } : cov} />
-        <Dial label="N−1 evidence resilience" r={resilienceReading(a)} />
+          r={sim ? { value: `${left}/${total}`, note: 'still supported in this simulation', tone: sim.blastRadius.count ? 'bad' : a.scan.complete ? 'good' : 'muted' } : cov} />
+        <Dial label="N−1 evidence resilience" r={sim && res.value !== 'N/A' ? { ...res, note: 'baseline value, not recalculated in a simulation' } : res} />
       </dl>
       <dl className="facts">
+        <div><dt>Release</dt><dd>{name}</dd></div>
         <div><dt>Worst withdrawal</dt><dd>{max ? `Loses ${max.count} of ${max.denominator}` : 'N/A'}</dd></div>
-        <div><dt>Executions</dt><dd>{a.origins.length}{a.origins.length > 0 && <span> ({critical} critical)</span>}</dd></div>
+        <div><dt>Executions</dt><dd>{a.origins.length}{a.origins.length > 0 && <span> ({critical} critical{a.scan.complete ? '' : ' so far'})</span>}</dd></div>
         <div><dt>Scan</dt><dd className={a.scan.complete ? '' : 'warn'}>{a.scan.complete ? 'Complete' : 'Incomplete'}</dd></div>
-        <div><dt>Provenance</dt><dd className={provenance ? 'warn' : ''}>{provenance ? plural(provenance, 'warning') : 'Declared'}</dd></div>
+        <div><dt>Provenance</dt><dd className={provenance ? 'warn' : ''}>{provenance ? plural(provenance, 'warning') : 'Declared, not verified'}</dd></div>
         <div><dt>Target revision</dt><dd className="mono" title={a.targetRevision ?? undefined}>{shortSha(a.targetRevision)}</dd></div>
       </dl>
     </section>
@@ -57,18 +60,21 @@ interface LabProps {
 
 export function Lab(p: LabProps) {
   const { a, view, live, topology, sim, onSelect, onWithdraw } = p;
+  if (a.baseline.counts.total === 0 && !a.scan.complete) {
+    return <Empty title="No requirements could be read"><p>The scan is incomplete, so some may exist. The Evidence tab lists what could not be read.</p></Empty>;
+  }
   if (a.baseline.counts.total === 0) {
     return <Empty title="No verification requirements in this scope"><p>Add the label <code>echolock-requirement</code> to the work items that must be verified, and give them this release as their Fix version. The Setup tab walks through it.</p></Empty>;
   }
   return (
     <div className="lab">
       {sim && (
-        <Notice tone="info" title="Simulation" action={<button type="button" className="primary" onClick={() => onWithdraw(null)}>Restore baseline</button>}>
+        <Notice quiet tone="info" title="Simulation" action={<button type="button" className="primary" onClick={() => { onWithdraw(null); focusSoon('.graph-scroll'); }}>Restore baseline</button>}>
           Execution <span className="mono">{shortOrigin(sim.originKey)}</span> is withdrawn from the model only. Nothing in Jira has changed.
         </Notice>
       )}
       <div className="lab-grid">
-        <Graph topology={topology} view={view} selected={p.selected} onSelect={onSelect} onWithdraw={onWithdraw} />
+        <Graph complete={a.scan.complete} topology={topology} view={view} selected={p.selected} onSelect={onSelect} onWithdraw={onWithdraw} />
         <Inspector {...p} />
       </div>
       <BeforeAfter a={a} view={view} live={live} sim={sim} onSelect={onSelect} />
@@ -76,18 +82,21 @@ export function Lab(p: LabProps) {
   );
 }
 
+const JIRA_STATUS = { done: 'Done', indeterminate: 'In progress', new: 'To do' } as const;
+const jiraStatus = (c: keyof typeof JIRA_STATUS | null | undefined) => (c ? JIRA_STATUS[c] : 'Unknown');
+
 function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdraw, onFindings }: LabProps) {
   const ranked = useMemo(() => [...a.withdrawals].sort((x, y) => y.blastRadius.count - x.blastRadius.count), [a]);
   const origin = topology.origins.find((n) => n.id === selected);
   const evidence = topology.evidence.find((n) => n.id === selected);
   const req = topology.requirements.find((n) => n.id === selected);
-  const close = <button type="button" className="quiet" onClick={() => onSelect(null)}>Close</button>;
+  const close = <button type="button" className="quiet" onClick={() => { onSelect(null); focusSoon('.inspector h3'); }}>Close</button>;
 
   if (origin) {
     return (
       <aside className="inspector" aria-label="Selected execution">
-        <header><h3>Execution</h3>{close}</header>
-        {origin.originKey === null ? <p>These manifests do not record an execution id, so their evidence stays UNKNOWN and earns no origin credit.</p> : (
+        <header><h3 tabIndex={-1}>Execution</h3>{close}</header>
+        {origin.originKey === null ? <p>These evidence files do not record an execution id, so their evidence stays UNKNOWN and cannot support a requirement.</p> : (
           <>
             <dl className="kv">
               <dt>Execution id</dt><dd className="mono wrap">{origin.executionId}</dd>
@@ -97,10 +106,10 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
               <dt>Supports</dt><dd>{origin.supports.length ? <IssueList keys={origin.supports} live={live} /> : 'No supported requirement'}</dd>
             </dl>
             <p className={origin.blast.count ? 'callout bad' : 'callout'}>
-              {origin.blast.count ? `Withdrawing this execution removes support from ${origin.blast.count} of ${origin.blast.denominator} supported requirements.` : 'Every supported requirement keeps its support without this execution.'}
+              {origin.blast.count ? `Withdrawing this execution removes support from ${origin.blast.count} of ${origin.blast.denominator} supported requirements.` : a.scan.complete ? 'Every supported requirement keeps its support without this execution.' : 'In the data that could be read, no requirement loses support without this execution.'}
             </p>
             <button type="button" className={origin.withdrawn ? 'primary' : 'primary danger'} onClick={() => onWithdraw(origin.withdrawn ? null : origin.originKey)}>{origin.withdrawn ? 'Restore baseline' : 'Simulate withdrawal'}</button>
-            <p className="fine">The origin is declared by the manifest and is not cryptographically verified. Separate executions can still share a pipeline, test suite or infrastructure.</p>
+            <p className="fine">The execution is declared by the evidence file and is not cryptographically verified. Separate executions can still share a pipeline, test suite or infrastructure.</p>
           </>
         )}
       </aside>
@@ -109,7 +118,7 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
   if (evidence) {
     return (
       <aside className="inspector" aria-label="Selected evidence">
-        <header><h3>Evidence</h3>{close}</header>
+        <header><h3 tabIndex={-1}>Evidence</h3>{close}</header>
         <dl className="kv">
           <dt>State</dt><dd>{evidence.tone === 'usable' ? 'Usable' : `${evidence.tone[0]!.toUpperCase()}${evidence.tone.slice(1)} (${evidence.reason})`}</dd>
           <dt>From</dt><dd>{evidence.sources.map((r) => <div key={r}><span className="mono wrap">{view.artifacts[r]?.filename ?? r}</span> on <IssueLink k={r.split('/')[0]!} live={live} /></div>)}</dd>
@@ -124,12 +133,12 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
   if (req) {
     return (
       <aside className="inspector" aria-label="Selected requirement">
-        <header><h3><IssueLink k={req.key} live={live} /></h3>{close}</header>
+        <header><h3 tabIndex={-1}><IssueLink k={req.key} live={live} /></h3>{close}</header>
         <p>{view.requirements[req.key]?.summary}</p>
         <dl className="kv">
           <dt>Baseline</dt><dd><StatusMark status={req.baseline} /></dd>
           {req.affected && <><dt>Simulated</dt><dd><StatusMark status={req.status} /></dd></>}
-          <dt>Jira status</dt><dd>{{ done: 'Done', indeterminate: 'In progress', new: 'To do' }[view.requirements[req.key]?.statusCategory ?? 'new'] ?? 'Unknown'} <span className="fine">(not used by the policy)</span></dd>
+          <dt>Jira status</dt><dd>{jiraStatus(view.requirements[req.key]?.statusCategory)} <span className="fine">(not used by the policy)</span></dd>
           <dt>Supported by</dt><dd className="mono wrap">{req.supportingOrigins.map((o) => shortOrigin(o)).join(', ') || 'No execution'}</dd>
           {req.reasons.length > 0 && <><dt>Reason codes</dt><dd className="mono wrap">{req.reasons.map((r) => (r.startsWith('WITHDRAWN:') ? `WITHDRAWN ${shortOrigin(r)}` : r)).join(', ')}</dd></>}
         </dl>
@@ -138,9 +147,9 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
   }
   return (
     <aside className="inspector" aria-label="Executions by impact">
-      <header><h3>Which execution matters most?</h3></header>
+      <header><h3 tabIndex={-1}>Which execution matters most?</h3></header>
       <p>Withdraw one to see which requirements lose support.</p>
-      {ranked.length === 0 ? <p className="callout">{a.scan.complete ? 'No recorded execution can be withdrawn. Evidence without a producer and execution id earns no origin credit.' : 'No execution was read. The scan is incomplete, so some may exist that ECHOLOCK could not see.'}</p> : (
+      {ranked.length === 0 ? <p className="callout">{a.scan.complete ? 'No recorded execution can be withdrawn. Evidence without a producer and execution id cannot support a requirement.' : 'No execution was read. The scan is incomplete, so some may exist that ECHOLOCK could not see.'}</p> : (
         <ol className="ranked">
           {ranked.map((w) => {
             const id = `origin:${w.originKey}`;
@@ -148,7 +157,7 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
             const pct = w.blastRadius.percent ?? 0;
             return (
               <li key={w.originKey} className={on ? 'on' : ''}>
-                <button type="button" className="link mono" title={w.originKey} onClick={() => onSelect(id)}>{shortExec(w.originKey.slice(w.originKey.lastIndexOf('#') + 1))}</button>
+                <button type="button" className="link mono" title={w.originKey} onClick={() => { onSelect(id); focusSoon('.inspector h3'); }}>{shortExec(w.originKey.slice(w.originKey.lastIndexOf('#') + 1))}</button>
                 <span className="bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
                 <span className="num">{w.blastRadius.count}/{w.blastRadius.denominator}</span>
                 <button type="button" className={on ? 'mini on' : 'mini'} aria-label={`${on ? 'Restore' : 'Withdraw'} execution ${shortOrigin(w.originKey)}`} onClick={() => onWithdraw(on ? null : w.originKey)}>{on ? 'Restore' : 'Withdraw'}</button>
