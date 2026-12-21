@@ -1,5 +1,4 @@
 # ECHOLOCK. Read-only, runs as the current user, no egress.
-# app.id is a placeholder until `forge register` is run by an authenticated developer.
 modules:
   jira:projectPage:
     - key: echolock-project-page
@@ -20,4 +19,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/6b4d57a0-238a-4a71-96a2-30446be0fe0e

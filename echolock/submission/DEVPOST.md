@@ -7,7 +7,7 @@
 **Atlassian app:** Jira, built on Forge
 **Installation link:** [TO ADD after the production deploy and a test install]
 **Video:** [TO ADD: public YouTube link]
-**App ID:** [TO ADD from manifest.yml]
+**App ID:** `6b4d57a0-238a-4a71-96a2-30446be0fe0e`
 
 ## The problem
 
