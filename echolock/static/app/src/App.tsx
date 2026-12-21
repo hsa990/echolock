@@ -1,263 +1,254 @@
-import { useEffect, useMemo, useState } from 'react';
-import { invoke, router } from '@forge/bridge';
-import type { Analysis, RequirementEvaluation, Status, WithdrawalResult } from '../../../src/engine/types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { view as forgeView } from '@forge/bridge';
+import type { ReleaseInfo, SampleId, ScanResponse } from '../../../src/contracts';
+import { SAMPLE_IDS, SAMPLES } from '../../../src/contracts';
+import { analysisCompleted, append, baselineRestored, buildRecommendations, buildTopology, evidenceReassessed, reassess, scanFailed, withdrawalSimulated } from '../../../src/presentation';
+import type { ActivityEvent, Reassessment } from '../../../src/presentation/types';
+import { api } from './api';
+import { Compare, type OkScan } from './components/Compare';
+import { Lab, Readout } from './components/Lab';
+import { Activity, Evidence, Findings, Setup } from './components/Tabs';
+import { Notice } from './components/ui';
+import { plural } from './format';
 import { PreviewControls } from './PreviewControls';
 
-type ScanResponse =
-  | { ok: true; analysis: Analysis; stats: { requests: number; retries: number; elapsedMs: number; engineMs: number } }
-  | { ok: false; error: { code: string; message: string; requestId: string } };
-
 const SHA_RE = /^[0-9a-f]{40}$/;
-
-function StatusLabel({ status }: { status: Status }) {
-  return (
-    <span className={`status status-${status.toLowerCase()}`}>
-      <span className="dot" aria-hidden="true" />
-      {status}
-    </span>
-  );
-}
-
-function IssueLink({ k }: { k: string }) {
-  return (
-    <a href={`/browse/${k}`} className="mono" onClick={(e) => { e.preventDefault(); void router.open(`/browse/${k}`); }}>
-      {k}
-    </a>
-  );
-}
+const WHOLE_PROJECT = 'project';
+const TABS = [['lab', 'Stress lab'], ['compare', 'Compare releases'], ['findings', 'Findings'], ['evidence', 'Evidence'], ['activity', 'Activity'], ['setup', 'Setup']] as const;
+type Tab = (typeof TABS)[number][0];
+type Mode = 'live' | 'sample';
+const now = () => new Date().toISOString();
+const labelOf = (s: OkScan) => `${s.mode === 'sample' ? 'Sample: ' : ''}${s.view.release?.name ?? `Project ${s.analysis.scope.key}`}`;
 
 export function App() {
+  const [releases, setReleases] = useState<ReleaseInfo[]>([]);
+  const [projectKey, setProjectKey] = useState('');
+  const [releaseError, setReleaseError] = useState<string | null>(null);
+  const [releasesLoaded, setReleasesLoaded] = useState(false);
+  const [mode, setMode] = useState<Mode>('live');
+  const [releaseId, setReleaseId] = useState(WHOLE_PROJECT);
   const [revision, setRevision] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<ScanResponse | null>(null);
+  const [sampleId, setSampleId] = useState<SampleId>('concentrated');
+  const [busy, setBusy] = useState(false);
+  const [scan, setScan] = useState<OkScan | null>(null);
+  const [scanKey, setScanKey] = useState('');
+  const [error, setError] = useState<Extract<ScanResponse, { ok: false }>['error'] | null>(null);
+  const [change, setChange] = useState<(Reassessment & { comparable: boolean }) | null>(null);
   const [withdrawn, setWithdrawn] = useState<string | null>(null);
-  const [clientMs, setClientMs] = useState<number | null>(null);
-  const [previewNonce, setPreviewNonce] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('lab');
+  const [log, setLog] = useState<ActivityEvent[]>([]);
+  const [otherId, setOtherId] = useState('');
+  const [other, setOther] = useState<ScanResponse | null>(null);
+  const [otherBusy, setOtherBusy] = useState(false);
+  const latest = useRef(0);
 
-  const revisionValid = revision === '' || SHA_RE.test(revision);
+  const loadReleases = useCallback(async () => {
+    const r = await api.releases();
+    setReleasesLoaded(true);
+    if (!r.ok) { setReleaseError(r.error.message); return; }
+    setReleaseError(r.complete ? null : r.releases.length ? 'Some releases could not be read, so this list is incomplete.' : 'The releases in this project could not be read from Jira. You can still analyze the whole project.');
+    setReleases(r.releases);
+    setProjectKey(r.projectKey);
+    const first = r.releases.find((x) => !x.archived && !x.released && x.declaredRevision) ?? r.releases.find((x) => !x.archived);
+    if (first) { setReleaseId(first.id); setRevision(first.declaredRevision ?? ''); }
+  }, []);
+  useEffect(() => {
+    void forgeView.theme?.enable?.().catch(() => undefined);
+    void loadReleases();
+  }, [loadReleases]);
 
-  async function scan() {
-    setLoading(true);
+  const revisionOk = revision === '' || SHA_RE.test(revision);
+  const release = releases.find((r) => r.id === releaseId);
+
+  const run = useCallback(async (nextMode: Mode, id: string, rev: string) => {
+    const ticket = ++latest.current;
+    setBusy(true);
+    setError(null);
+    setMode(nextMode);
+    const r = nextMode === 'sample' ? await api.sample(id as SampleId) : await api.scan(id === WHOLE_PROJECT ? null : id, rev || null);
+    if (ticket !== latest.current) return; // a newer scan has replaced this one
+    setBusy(false);
     setWithdrawn(null);
-    const t0 = performance.now();
-    try {
-      const r = (await invoke('scan', { targetRevision: revision === '' ? null : revision })) as ScanResponse;
-      setResult(r);
-    } catch (e) {
-      setResult({ ok: false, error: { code: 'INVOKE_FAILED', message: e instanceof Error ? e.message : 'Scan failed', requestId: '-' } });
-    } finally {
-      setClientMs(Math.round(performance.now() - t0));
-      setLoading(false);
+    setSelected(null);
+    const key = `${nextMode}|${id}|${rev}`;
+    if (!r.ok) {
+      setError(r.error);
+      setScan(null);
+      setChange(null);
+      setLog((l) => append(l, scanFailed({ at: now(), mode: nextMode, scopeLabel: id === WHOLE_PROJECT ? 'Whole project' : `Release ${id}` }, r.error)));
+      return;
     }
+    const again = scan !== null && key === scanKey ? reassess(scan.analysis, r.analysis) : null;
+    setChange(again && scan ? { ...again, comparable: scan.analysis.scan.complete && r.analysis.scan.complete } : null);
+    setScan(r);
+    setScanKey(key);
+    if (!again) { setOther(null); setOtherId(''); }
+    const base = { at: now(), mode: r.mode, scopeLabel: labelOf(r) };
+    setLog((l) => append(l, again && scan ? evidenceReassessed(base, scan.analysis, r.analysis) : analysisCompleted(base, r.analysis)));
+  }, [scan, scanKey]);
+
+  const withdraw = useCallback((originKey: string | null) => {
+    if (!scan || originKey === withdrawn) return;
+    const base = { at: now(), mode: scan.mode, scopeLabel: labelOf(scan) };
+    if (originKey) setLog((l) => append(l, withdrawalSimulated(base, scan.analysis, originKey)));
+    else if (withdrawn) setLog((l) => append(l, baselineRestored(base, scan.analysis, withdrawn)));
+    setWithdrawn(originKey);
+  }, [scan, withdrawn]);
+
+  async function pickOther(id: string) {
+    setOtherId(id);
+    setOther(null);
+    setOtherBusy(true);
+    const r = mode === 'sample' ? await api.sample(id as SampleId) : await api.scan(id, releases.find((x) => x.id === id)?.declaredRevision ?? null);
+    setOther(r);
+    setOtherBusy(false);
+  }
+  function openScope(id: string) {
+    setTab('lab');
+    if (mode === 'sample') { setSampleId(id as SampleId); void run('sample', id, ''); return; }
+    const rev = releases.find((r) => r.id === id)?.declaredRevision ?? '';
+    setReleaseId(id);
+    setRevision(rev);
+    void run('live', id, rev);
+  }
+  async function openSample() {
+    setTab('lab');
+    setSampleId('concentrated');
+    await run('sample', 'concentrated', '');
   }
 
-  const analysis = result?.ok ? result.analysis : null;
-  const simulation: WithdrawalResult | null = useMemo(
-    () => (analysis && withdrawn ? analysis.withdrawals.find((w) => w.originKey === withdrawn) ?? null : null),
-    [analysis, withdrawn],
-  );
-
-  useEffect(() => {
-    if (__PREVIEW__ && previewNonce > 0) void scan();
-  }, [previewNonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  const a = scan?.analysis ?? null;
+  const sim = useMemo(() => (a && withdrawn ? a.withdrawals.find((w) => w.originKey === withdrawn) ?? null : null), [a, withdrawn]);
+  const topology = useMemo(() => (a ? buildTopology(a, withdrawn) : null), [a, withdrawn]);
+  const recs = useMemo(() => (a ? buildRecommendations(a) : []), [a]);
+  const live = scan?.mode === 'live';
+  const scopeKey = mode === 'sample' ? `sample|${sampleId}|` : `live|${releaseId}|${revision}`;
+  const isRerun = scan !== null && scopeKey === scanKey;
 
   return (
-    <main className="page">
-      {__PREVIEW__ && <PreviewControls onScenario={(rev) => { setResult(null); setRevision(rev); setPreviewNonce((n) => n + 1); }} />}
-      <header className="head">
-        <div>
-          <h1>ECHOLOCK <span className="tag">Phase 0 validation build</span></h1>
-          <p className="sub">Stress-test the evidence behind a release decision. Read-only: nothing in Jira is changed.</p>
+    <div className="app">
+      {__PREVIEW__ && <PreviewControls onReload={() => void loadReleases()} />}
+      <header className="top">
+        <h1><Logo />ECHOLOCK<span>by SYNTRA</span></h1>
+        <div className="modes" role="group" aria-label="Data source">
+          <button type="button" aria-pressed={mode === 'live'} onClick={() => { if (mode !== 'live') { setMode('live'); setScan(null); setError(null); setChange(null); setTab('lab'); } }}>Jira data</button>
+          <button type="button" aria-pressed={mode === 'sample'} onClick={() => { if (mode !== 'sample') void openSample(); }}>Sample data</button>
         </div>
       </header>
 
-      <section className="panel" aria-labelledby="scope-h">
-        <h2 id="scope-h">Scope</h2>
-        <form className="scope" onSubmit={(e) => { e.preventDefault(); if (revisionValid) void scan(); }}>
-          <label htmlFor="rev">Target revision (full 40-character git SHA)</label>
-          <div className="row">
-            <input id="rev" className="mono" value={revision} onChange={(e) => setRevision(e.target.value.trim())} placeholder="e.g. 5e778ba8047b0fca9c7466d8541f512396cb1850" aria-invalid={!revisionValid} aria-describedby="rev-help" spellCheck={false} />
-            <button type="submit" className="primary" disabled={loading || !revisionValid}>{loading ? 'Scanning…' : 'Scan project'}</button>
-          </div>
-          <p id="rev-help" className="help">{revisionValid ? 'Leave empty to scan without revision matching (all evidence becomes UNKNOWN).' : 'Enter all 40 hex characters, or leave empty.'}</p>
-        </form>
-      </section>
-
-      {result && !result.ok && (
-        <div className="banner danger" role="alert">
-          <strong>{result.error.code}</strong>: {result.error.message} <span className="muted">(request {result.error.requestId})</span>
-        </div>
+      {mode === 'sample' && (
+        <div className="sample-strip" role="note"><strong>Sample data.</strong> Real test runs of a demo payment service in a controlled test environment, evaluated by the same engine. Nothing here comes from your Jira project.</div>
       )}
 
-      {analysis && (
+      <form className="scope" onSubmit={(e) => { e.preventDefault(); if (mode === 'sample') void run('sample', sampleId, ''); else if (revisionOk) void run('live', releaseId, revision); }}>
+        {mode === 'sample' ? (
+          <label className="grow">Release
+            <select value={sampleId} onChange={(e) => { const id = e.target.value as SampleId; setSampleId(id); void run('sample', id, ''); }}>
+              {SAMPLE_IDS.map((id) => <option key={id} value={id}>{SAMPLES[id].release}: {SAMPLES[id].description}</option>)}
+            </select>
+          </label>
+        ) : (
+          <>
+            <label>Release
+              <select value={releaseId} onChange={(e) => { setReleaseId(e.target.value); setRevision(releases.find((r) => r.id === e.target.value)?.declaredRevision ?? ''); }}>
+                {releases.map((r) => <option key={r.id} value={r.id}>{r.name}{r.archived ? ' (archived)' : r.released ? ' (released)' : ''}</option>)}
+                <option value={WHOLE_PROJECT}>Whole project</option>
+              </select>
+            </label>
+            <label className="grow">Target revision
+              <input className="mono" value={revision} onChange={(e) => setRevision(e.target.value.trim().toLowerCase())} placeholder="Full 40-character git SHA" spellCheck={false} aria-invalid={!revisionOk} aria-describedby="rev-note" />
+            </label>
+          </>
+        )}
+        <button type="submit" className="primary" disabled={busy || (mode === 'live' && !revisionOk)}>{busy ? 'Analyzing…' : isRerun ? 'Reassess' : 'Analyze'}</button>
+        {mode === 'live' && (
+          <p id="rev-note" className="fine">
+            {!revisionOk ? 'Enter all 40 hexadecimal characters, or clear the field.'
+              : revision === '' ? 'Without a revision, evidence cannot be matched to what you are shipping, so it stays UNKNOWN.'
+              : release?.declaredRevision === revision ? 'Read from the release description in Jira.'
+              : 'Entered by you for this analysis only.'}
+          </p>
+        )}
+      </form>
+      {mode === 'live' && releaseError && <Notice tone="warning" title="Releases">{releaseError}</Notice>}
+
+      {error && (
+        <Notice tone="danger" title="The analysis did not run" action={<button type="button" onClick={() => void run(mode, mode === 'sample' ? sampleId : releaseId, mode === 'sample' ? '' : revision)}>Try again</button>}>
+          {/[.!?]$/.test(error.message) ? error.message : `${error.message}.`} No sample data was substituted. <span className="fine">Code {error.code}, request {error.requestId}</span>
+        </Notice>
+      )}
+
+      {busy && !scan && <div className="skeleton tall" aria-busy="true"><span className="sr-only">Reading work items and evidence from Jira</span></div>}
+
+      {!scan && !busy && !error && tab !== 'setup' && <Intro hasReleases={releases.length > 0} loaded={releasesLoaded} unread={releaseError !== null} onSample={() => void openSample()} onSetup={() => setTab('setup')} />}
+
+      {a && scan && topology && (
         <>
-          {!analysis.scan.complete && (
-            <div className="banner danger" role="alert">
-              <strong>Incomplete scan.</strong> Some Jira data in scope could not be read ({analysis.scan.problems.length} problem{analysis.scan.problems.length === 1 ? '' : 's'}). Requirements without usable evidence are shown as UNKNOWN, not FAIL.
-            </div>
-          )}
-          <Summary analysis={analysis} />
-          <Origins analysis={analysis} withdrawn={withdrawn} onWithdraw={setWithdrawn} />
-          <div aria-live="polite" className="sr-live">
-            {simulation && (
-              <div className="banner info">
-                <span>
-                  <strong>Simulating withdrawal of <span className="mono">{simulation.originKey}</span>.</strong> Counterfactual only — no Jira data changed.{' '}
-                  {simulation.blastRadius.count} of {simulation.blastRadius.denominator} supported requirements lose support ({simulation.toFail.length} → FAIL, {simulation.toUnknown.length} → UNKNOWN).
-                </span>
-                <button type="button" onClick={() => setWithdrawn(null)}>Restore baseline</button>
-              </div>
-            )}
-          </div>
-          <Requirements analysis={analysis} simulation={simulation} />
-          <Findings analysis={analysis} />
-          <Remediation analysis={analysis} />
-          <Completeness analysis={analysis} stats={result?.ok ? result.stats : null} clientMs={clientMs} />
+          {!a.scan.complete && <Notice tone="danger" title="Incomplete scan">{a.scan.problems.length ? `${plural(a.scan.problems.length, 'item')} could not be read` : 'This scope is larger than one scan can evaluate'}, so resilience is withheld and unsupported requirements show as UNKNOWN. Details are in the Evidence tab.</Notice>}
+          {change && <ChangeNote c={change} />}
+          {/* Simulated figures appear only beside the simulation banner. */}
+          <Readout a={a} sim={tab === 'lab' ? sim : null} />
         </>
       )}
-    </main>
-  );
-}
 
-function Summary({ analysis: a }: { analysis: Analysis }) {
-  const r = a.resilience;
-  return (
-    <section className="summary" aria-label="Summary">
-      <div className="metric">
-        <div className="label">Baseline coverage</div>
-        <div className="value">{a.baseline.counts.pass}/{a.baseline.counts.total}</div>
-        <div className="note">{a.baseline.coveragePercent === null ? 'No requirements in scope' : `${a.baseline.coveragePercent}% supported · ${a.baseline.counts.fail} FAIL · ${a.baseline.counts.unknown} UNKNOWN`}</div>
-      </div>
-      <div className="metric">
-        <div className="label">N−1 evidence resilience</div>
-        <div className="value">{r.available ? `${r.n1ResiliencePercent}%` : 'Unavailable'}</div>
-        <div className="note">{r.available ? 'Share of supported requirements that survive the worst single-origin withdrawal' : r.unavailableReason}</div>
-      </div>
-      <div className="metric">
-        <div className="label">Worst single-origin blast radius</div>
-        <div className="value">{r.maxBlastRadius ? `${r.maxBlastRadius.count}/${r.maxBlastRadius.denominator}` : '—'}</div>
-        <div className="note">{r.worstOrigins.length ? <>Origin{r.worstOrigins.length > 1 ? 's' : ''}: <span className="mono">{r.worstOrigins.join(', ')}</span></> : r.available ? 'No single origin is critical' : '—'}</div>
-      </div>
-      <div className="metric">
-        <div className="label">Recorded origins</div>
-        <div className="value">{a.origins.length}</div>
-        <div className="note">{a.scan.manifestsParsed} manifests · {a.scan.duplicateArtifacts} duplicate · {a.scan.manifestsRejected} rejected</div>
-      </div>
-      <p className="disclaimer">Resilience is a deterministic coverage measure under one failure dimension (recorded execution origin). It is not a probability, a safety claim or a compliance claim.</p>
-    </section>
-  );
-}
-
-function Origins({ analysis: a, withdrawn, onWithdraw }: { analysis: Analysis; withdrawn: string | null; onWithdraw: (o: string | null) => void }) {
-  return (
-    <section className="panel" aria-labelledby="orig-h">
-      <h2 id="orig-h">Recorded evidence origins</h2>
-      {a.origins.length === 0 ? <p className="muted">No resolved recorded origins. Evidence without a producer namespace and execution ID cannot be withdrawn or credited.</p> : (
-        <table>
-          <thead><tr><th scope="col">Origin (namespace#execution)</th><th scope="col">Type</th><th scope="col">Artifacts</th><th scope="col">Supports</th><th scope="col">Blast radius</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
-          <tbody>
-            {a.origins.map((o) => {
-              const w = a.withdrawals.find((x) => x.originKey === o.originKey)!;
-              const active = withdrawn === o.originKey;
-              return (
-                <tr key={o.originKey} className={active ? 'active' : ''}>
-                  <td className="mono wrap">{o.originKey}<div className="muted small">{o.provenanceStatus} provenance (not verified)</div></td>
-                  <td>{o.originType}</td>
-                  <td>{o.attachments.length}</td>
-                  <td>{o.supports.length ? o.supports.map((k) => <span key={k} className="chip mono">{k}</span>) : <span className="muted">none</span>}</td>
-                  <td>{w.blastRadius.count}/{w.blastRadius.denominator}{w.blastRadius.count > 0 && <div className="muted small">{w.toFail.length} → FAIL · {w.toUnknown.length} → UNKNOWN</div>}</td>
-                  <td><button type="button" aria-pressed={active} onClick={() => onWithdraw(active ? null : o.originKey)}>{active ? 'Restore' : 'Withdraw'}</button></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      {(scan || tab === 'setup') && (
+        <>
+          <nav className="tabs" role="tablist" aria-label="Views" onKeyDown={(e) => {
+            const i = TABS.findIndex(([id]) => id === tab);
+            const j = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i + TABS.length - 1) % TABS.length : -1;
+            if (j < 0) return;
+            e.preventDefault();
+            setTab(TABS[j]![0]);
+            document.getElementById(`tab-${TABS[j]![0]}`)?.focus();
+          }}>
+            {TABS.map(([id, name]) => (
+              <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls="panel" tabIndex={tab === id ? 0 : -1} disabled={!scan && id !== 'setup'} onClick={() => setTab(id)}>
+                {name}{id === 'findings' && recs.length > 0 && <span className="count">{recs.length}</span>}
+              </button>
+            ))}
+          </nav>
+          <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className={busy ? 'panel busy' : 'panel'}>
+            {tab === 'lab' && a && scan && topology && <Lab a={a} view={scan.view} live={live} topology={topology} sim={sim} next={recs[0] ?? null} onFindings={() => setTab('findings')} selected={selected} onSelect={setSelected} onWithdraw={withdraw} />}
+            {tab === 'compare' && scan && <Compare live={live} releases={releases} currentId={mode === 'sample' ? sampleId : releaseId} current={scan} other={other} otherId={otherId} busy={otherBusy} onPick={(id) => void pickOther(id)} onOpen={openScope} />}
+            {tab === 'findings' && a && <Findings a={a} recs={recs} live={live} onShow={(id) => { setSelected(id); setTab('lab'); }} />}
+            {tab === 'evidence' && a && scan && <Evidence a={a} view={scan.view} stats={scan.stats} live={live} />}
+            {tab === 'activity' && <Activity log={log} />}
+            {tab === 'setup' && <Setup releases={releases} projectKey={projectKey} suggestedKeys={live && a ? a.baseline.requirements.map((r) => r.key) : []} />}
+          </div>
+        </>
       )}
+      <footer className="foot">ECHOLOCK evaluates whether recorded evidence satisfies a policy. It does not prove that software is safe, secure or compliant. Read-only: it never changes Jira.</footer>
+    </div>
+  );
+}
+
+function ChangeNote({ c }: { c: Reassessment & { comparable: boolean } }) {
+  if (!c.comparable) return <Notice tone="info" title="Reassessed, not comparable">At least one of the two scans was incomplete, so a difference between them may not be a change in the evidence.</Notice>;
+  const pct = (n: number | null) => (n === null ? 'N/A' : `${n}%`);
+  const same = c.before.resiliencePercent === c.after.resiliencePercent && c.changes.length === 0 && c.originsAdded.length === 0 && c.originsRemoved.length === 0;
+  const worse = c.after.pass < c.before.pass || (c.after.resiliencePercent ?? 0) < (c.before.resiliencePercent ?? 0);
+  return (
+    <Notice tone={same ? 'info' : worse ? 'warning' : 'good'} title={same ? 'Reassessed: no change' : `Reassessed: resilience ${pct(c.before.resiliencePercent)} → ${pct(c.after.resiliencePercent)}`}>
+      {same ? 'The same evidence gives the same result.' : `Coverage ${c.before.pass}/${c.before.total} → ${c.after.pass}/${c.after.total}. ${plural(c.originsAdded.length, 'execution')} added, ${c.originsRemoved.length} removed, ${plural(c.changes.length, 'requirement')} changed status.`}
+    </Notice>
+  );
+}
+
+function Intro({ hasReleases, loaded, unread, onSample, onSetup }: { hasReleases: boolean; loaded: boolean; unread: boolean; onSample: () => void; onSetup: () => void }) {
+  return (
+    <section className="intro">
+      <h2>Stress-test your proof before you ship.</h2>
+      <p>A release can have every requirement verified and still rest on a single test run. ECHOLOCK withdraws one execution at a time from the evidence in Jira and shows exactly which requirements lose support.</p>
+      <div className="intro-actions">
+        <button type="button" className="primary" onClick={onSample}>Try it with sample data</button>
+        <button type="button" onClick={onSetup}>Set up a release</button>
+      </div>
+      <p className="fine">{!loaded ? 'Loading the releases in this project…' : hasReleases ? 'Or choose a release above and select Analyze.' : unread ? '' : 'This project has no releases yet. You can still analyze the whole project.'}</p>
     </section>
   );
 }
 
-function Requirements({ analysis: a, simulation }: { analysis: Analysis; simulation: WithdrawalResult | null }) {
-  const after = new Map<string, RequirementEvaluation>((simulation?.after ?? []).map((r) => [r.key, r]));
-  return (
-    <section className="panel" aria-labelledby="req-h">
-      <h2 id="req-h">Verification requirements</h2>
-      {a.baseline.requirements.length === 0 ? <p className="muted">No work items labelled <span className="mono">echolock-requirement</span> are visible to you in this project.</p> : (
-        <table>
-          <thead><tr><th scope="col">Work item</th><th scope="col">Baseline</th>{simulation && <th scope="col">After withdrawal</th>}<th scope="col">Supporting origins</th><th scope="col">Reasons</th></tr></thead>
-          <tbody>
-            {a.baseline.requirements.map((r) => {
-              const s = after.get(r.key);
-              const changed = s && s.status !== r.status;
-              const shown = s ?? r;
-              return (
-                <tr key={r.key} className={changed ? 'changed' : ''}>
-                  <td><IssueLink k={r.key} /></td>
-                  <td><StatusLabel status={r.status} /></td>
-                  {simulation && <td>{s && <StatusLabel status={s.status} />}{changed && <span className="sr-only"> (changed)</span>}</td>}
-                  <td className="mono small wrap">{shown.supportingOrigins.join(', ') || '—'}</td>
-                  <td className="small">{shown.reasons.join(', ') || '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </section>
-  );
-}
-
-function Findings({ analysis: a }: { analysis: Analysis }) {
-  return (
-    <section className="panel" aria-labelledby="find-h">
-      <h2 id="find-h">Findings ({a.findings.length})</h2>
-      {a.findings.length === 0 ? <p className="muted">No findings.</p> : (
-        <ul className="findings">
-          {a.findings.map((f, i) => (
-            <li key={`${f.code}-${f.target}-${i}`}>
-              <span className={`sev sev-${f.severity}`}><span className="dot" aria-hidden="true" />{f.severity}</span>
-              <span className="mono code">{f.code}</span>
-              <span>{f.message}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-function Remediation({ analysis: a }: { analysis: Analysis }) {
-  if (!a.remediation.length) return null;
-  return (
-    <section className="panel" aria-labelledby="rem-h">
-      <h2 id="rem-h">Targeted remediation</h2>
-      <ol className="remediation">
-        {a.remediation.map((r, i) => (
-          <li key={i}><IssueLink k={r.requirement} /> <span className="mono small">{r.action}</span> — {r.message}</li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function Completeness({ analysis: a, stats, clientMs }: { analysis: Analysis; stats: { requests: number; retries: number; elapsedMs: number; engineMs: number } | null; clientMs: number | null }) {
-  return (
-    <section className="panel" aria-labelledby="comp-h">
-      <h2 id="comp-h">Scan completeness and limitations</h2>
-      <dl className="facts">
-        <div><dt>Scan</dt><dd>{a.scan.complete ? 'Complete' : 'INCOMPLETE'}</dd></div>
-        <div><dt>Attachments seen</dt><dd>{a.scan.attachmentsSeen}</dd></div>
-        <div><dt>Jira requests</dt><dd>{stats ? `${stats.requests} (${stats.retries} retries)` : '—'}</dd></div>
-        <div><dt>Collection time</dt><dd>{stats ? `${stats.elapsedMs} ms` : '—'}</dd></div>
-        <div><dt>Engine time</dt><dd>{stats ? `${stats.engineMs} ms` : '—'}</dd></div>
-        <div><dt>End-to-end (browser)</dt><dd>{clientMs !== null ? `${clientMs} ms` : '—'}</dd></div>
-        <div><dt>Policy</dt><dd className="mono small">{a.policy.id}</dd></div>
-        <div><dt>Engine</dt><dd className="mono small">{a.engineVersion}</dd></div>
-      </dl>
-      {a.scan.problems.length > 0 && (
-        <ul className="problems">{a.scan.problems.map((p, i) => <li key={i}><span className="mono">{p.kind} {p.ref}</span>: {p.status}{p.detail ? ` (${p.detail})` : ''}</li>)}</ul>
-      )}
-      <ul className="limits">{a.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
-    </section>
-  );
+function Logo() {
+  return <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" className="logo"><path d="M4 5h10M4 12h6M4 19h10" /><circle cx="18" cy="5" r="2.4" /><circle cx="18" cy="19" r="2.4" /><path className="gap" d="m15.8 9.8 4.4 4.4m0-4.4-4.4 4.4" /></svg>;
 }
