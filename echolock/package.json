@@ -13,7 +13,7 @@
     "test:security": "vitest run tests/security",
     "bench": "vitest run tests/performance",
     "benchmark:fixtures": "node --experimental-strip-types tests/benchmark/run-benchmark.ts",
-    "build": "vite build --config static/validation-ui/vite.config.ts",
+    "build": "vite build --config static/app/vite.config.ts",
     "test:demo": "cd demo/payment-service && node --test \"test/*.test.js\""
   },
   "devDependencies": {

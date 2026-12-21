@@ -5,9 +5,9 @@ node_modules/
 .env.*
 coverage/
 dist/
-echolock/static/validation-ui/build/
+echolock/static/app/build/
 echolock/demo/evidence-generator/out/
-echolock/static/validation-ui/build-preview/
+echolock/static/app/build-preview/
 !.env.example
 
 # Credentials and keys

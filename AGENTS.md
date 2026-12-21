@@ -39,7 +39,7 @@ echolock/
   src/engine/                  pure deterministic engine (no Forge or React imports)
   src/adapters/                read-only Jira gateway (pagination, budgets, retries) and SHA-256
   src/resolver/                Forge resolver (tenancy from context only)
-  static/validation-ui/        Custom UI (React and Vite); --mode preview-local runs the engine in the browser
+  static/app/        Custom UI (React and Vite); --mode preview-local runs the engine in the browser
   demo/payment-service/        harmless demo service with real node:test suites
   demo/evidence-generator/     runs the suites, writes manifests, builds scenarios A–H
   fixtures/scenarios/          36 benchmark scenarios (expectations are written before engine changes)
@@ -54,7 +54,7 @@ echolock/
 npm ci                 # install exactly from package-lock.json
 npm run typecheck      # tsc --noEmit
 npm test               # full Vitest suite (268 tests)
-npm run build          # production Custom UI build -> static/validation-ui/build
+npm run build          # production Custom UI build -> static/app/build
 npm run test:demo      # demo payment-service node:test suites (12 tests)
 ```
 
