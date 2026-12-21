@@ -22,9 +22,10 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 |---|---|
 | Phase 0 validation | Complete. Verdict **REWORK (conditional)**: `echolock/validation/DECISION.md` |
 | Policy | `fail-dominant/v2`, specified in `echolock/validation/TEST_PLAN.md` §2 |
-| Tests | 268 Vitest tests, plus 12 demo `node:test` tests, all passing |
-| Live Forge validation | **BLOCKED**. Needs Node 22/24, `npx forge login` with an Atlassian API token, and a Jira developer site |
-| Production implementation | Not started. It waits for an explicit go-ahead from the Technical & Product Lead |
+| Tests | 491 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
+| Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
+| Live Forge validation | **BLOCKED** until `npx forge login`. Not deployed, not installed, never run against real Jira |
+| Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |
 
 ## Repository layout
 
@@ -38,8 +39,12 @@ echolock/
   src/schemas/                 echolock.evidence/v1 strict schema and limits
   src/engine/                  pure deterministic engine (no Forge or React imports)
   src/adapters/                read-only Jira gateway (pagination, budgets, retries) and SHA-256
-  src/resolver/                Forge resolver (tenancy from context only)
-  static/validation-ui/        Custom UI (React and Vite); --mode preview-local runs the engine in the browser
+  src/resolver/                Forge resolver: releases, scan, sample, kit (tenancy from context only)
+  src/presentation/            graph, layout, advice and activity, derived from engine output only
+  src/sample/                  sample releases and downloadable kits from real demo runs
+  tools/                       JUnit converter and demo seeder
+  docs/, submission/           judge onboarding, deployment, Devpost text, video script
+  static/app/        Custom UI (React and Vite); --mode preview-local runs the engine in the browser
   demo/payment-service/        harmless demo service with real node:test suites
   demo/evidence-generator/     runs the suites, writes manifests, builds scenarios A–H
   fixtures/scenarios/          36 benchmark scenarios (expectations are written before engine changes)
@@ -53,37 +58,20 @@ echolock/
 ```bash
 npm ci                 # install exactly from package-lock.json
 npm run typecheck      # tsc --noEmit
-npm test               # full Vitest suite (268 tests)
-npm run build          # production Custom UI build -> static/validation-ui/build
+npm test               # full Vitest suite
+npm run build          # production Custom UI build -> static/app/build
 npm run test:demo      # demo payment-service node:test suites (12 tests)
 ```
 
 There is no linter configured yet. `npm run typecheck` is the static check CI runs.
 
-## Responsibilities and file ownership
+## Responsibilities
 
-| Area | Owner | Paths |
-|---|---|---|
-| Core engine and architecture | **Hisham Albaiti** (`hsa990`), Technical & Product Lead | `echolock/src/engine/`, `echolock/src/schemas/`, `echolock/validation/ARCHITECTURE.md` |
-| Forge configuration and backend | Hisham | `echolock/manifest.yml`, `echolock/src/resolver/`, `echolock/src/index.ts` |
-| Jira API integration | Hisham | `echolock/src/adapters/` |
-| Frontend and premium UI/UX | Hisham | `echolock/static/` |
-| Application security | Hisham | `echolock/tests/security/`, `echolock/validation/THREAT_MODEL.md` |
-| Rovo integration and deployment | Hisham | future `rovo/` modules in `manifest.yml`, deployment scripts |
-| Build tooling and CI | Hisham | `echolock/package*.json`, `tsconfig.json`, `vitest.config.ts`, `.github/workflows/` |
-| Engine unit and performance tests | Hisham | `echolock/tests/unit/`, `echolock/tests/performance/` |
-| Independent acceptance testing | **Riyadh Barnawi** (`it3x`), Product Validation & Delivery Lead | `echolock/tests/integration/`, `echolock/fixtures/scenarios/` |
-| Demonstration scenarios and evidence tooling | Riyadh | `echolock/demo/`, `echolock/fixtures/evidence/` |
-| Competitor validation | Riyadh | `echolock/validation/research/COMPETITORS.md` |
-| Benchmark verification | Riyadh | `echolock/tests/benchmark/`, `echolock/validation/results/` |
-| Judge onboarding and product documentation | Riyadh | `echolock/README.md`, future `docs/` |
-| Competition submission and presentation | Riyadh | future `submission/` |
-| **Shared** (changes need both owners) | Both | `AGENTS.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS`, `echolock/validation/TEST_PLAN.md`, `echolock/validation/VALIDATION_REPORT.md`, `echolock/validation/DECISION.md`, `echolock/validation/RESEARCH.md`, `echolock/validation/research/FORGE_DOCS_REVIEW.md`, `echolock/tests/support/` |
+Since 22 December 2026 the project runs in **solo mode**: **Hisham Albaiti** (`hsa990`) owns every path, decision and
+deliverable. Nothing waits for another person's work or approval. Riyadh Barnawi (`it3x`) keeps repository access, and
+any contribution from them is preserved and credited.
 
-`.github/CODEOWNERS` mirrors this table. Where the two disagree, this table wins. Fix CODEOWNERS in the same PR.
-
-**Do not modify the other owner's paths without coordination.** Coordination means the owner agreed in the PR or
-the issue before the change. A reviewer's approval of that PR counts.
+Changes still go through a branch and a pull request with passing CI.
 
 ## Non-negotiable engineering rules
 
@@ -105,8 +93,7 @@ the issue before the change. A reviewer's approval of that PR counts.
 
 ## Notes for AI agents
 
-- Read this file and `CONTRIBUTING.md` before changing anything. Stay inside the owner's paths for the branch you
-  are on (`feat/forge-integration` belongs to Hisham, `feat/validation-demo` belongs to Riyadh).
+- Read this file and `CONTRIBUTING.md` before changing anything.
 - Never push to `main`, force-push or rewrite published history. Open a PR.
 - Run `npm run typecheck && npm test` from `echolock/` before proposing a commit, and report failures verbatim.
-- Do not start production, UI or bonus-prize work unless the human you are working for authorized it.
+- Deploying to production, sharing the installation link and submitting to Devpost need Hisham's explicit go-ahead.

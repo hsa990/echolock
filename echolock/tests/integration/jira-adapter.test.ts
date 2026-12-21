@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BUDGET } from '../../src/adapters/jira';
+import { collectProjectScan, DEFAULT_BUDGET } from '../../src/adapters/jira';
 import { nodeHasher } from '../../src/adapters/node-hasher';
 import { createScanHandler } from '../../src/resolver/scan';
 import { FakeJira, type FakeIssue } from '../support/fake-jira';
+import { buildManifest, REV } from '../support/fixtures';
 
 const GEN = join(import.meta.dirname, '../../fixtures/evidence/generated');
 function generated(name: string) {
@@ -133,5 +134,122 @@ describe('adapter + resolver against a fake Jira', () => {
     const jira = new FakeJira(issues);
     jira.failures.set('search:requirements:1', ['throw-consent']);
     await expect(handlerFor(jira)({ payload: { targetRevision: target }, context: ctx() })).rejects.toThrow('NEEDS_AUTHENTICATION_ERR');
+  });
+  it('downloads with bounded concurrency; the output order and the request budget stay exact', async () => {
+    const attachments = Array.from({ length: 40 }, (_, i) => ({ id: String(100 + i), filename: `${i}.echolock.json`, bytes: new TextEncoder().encode(`{"n":${i}}`) }));
+    const issues: FakeIssue[] = [...reqIssues(), { key: 'PAY-10', attachments: [...attachments].reverse() }];
+    const run = async (maxRequests: number) => {
+      const jira = new FakeJira(issues);
+      const { input, stats } = await collectProjectScan(jira.gatewayFor('u'), {
+        projectKey: 'PAY', targetRevision: null, evaluatedAt: '2026-12-16T00:00:00Z', budget: { ...DEFAULT_BUDGET, maxRequests },
+      });
+      return { jira, input, stats };
+    };
+    const full = await run(240);
+    expect(full.jira.maxInFlight).toBe(6);
+    expect(full.input.attachments.map((a) => a.attachmentId)).toEqual(attachments.map((a) => a.id));
+    expect(full.input.attachments.every((a, i) => new TextDecoder().decode(a.bytes) === `{"n":${i}}`)).toBe(true);
+    const short = await run(12);
+    expect(short.stats.requests).toBe(12);
+    expect(short.jira.calls).toHaveLength(12);
+    expect(short.input.attachments.filter((a) => a.fetchStatus === 'ok').map((a) => a.attachmentId)).toEqual(attachments.slice(0, 10).map((a) => a.id));
+    expect(short.input.access.complete).toBe(false);
+    expect(short.input.access.problems.filter((p) => p.status === 'budget_exhausted')).toHaveLength(30);
+  });
+  it('the default budget covers every attachment the engine evaluates; more than that is incomplete, not silent', async () => {
+    const make = (n: number): FakeIssue[] => [
+      ...reqIssues(),
+      { key: 'PAY-10', attachments: Array.from({ length: n }, (_, i) => ({ id: String(1000 + i), filename: 'x.echolock.json', bytes: new TextEncoder().encode(String(i)) })) },
+    ];
+    const at = await handlerFor(new FakeJira(make(200)))({ payload: { targetRevision: null }, context: ctx() });
+    if (!at.ok) throw new Error('fail');
+    expect(at.analysis.scan.complete).toBe(true);
+    const jira = new FakeJira(make(203));
+    const over = await handlerFor(jira)({ payload: { targetRevision: null }, context: ctx() });
+    if (!over.ok) throw new Error('fail');
+    expect(jira.calls.filter((c) => c.op === 'attachment')).toHaveLength(200);
+    expect(over.analysis.scan.complete).toBe(false);
+    expect(over.analysis.scan.problems.filter((p) => p.status === 'budget_exhausted')).toHaveLength(3);
+  });
+  it('a consent error during parallel downloads reaches Forge and stops further downloads', async () => {
+    const attachments = Array.from({ length: 40 }, (_, i) => ({ id: String(100 + i), filename: 'x.echolock.json', bytes: new Uint8Array(1) }));
+    const jira = new FakeJira([...reqIssues(), { key: 'PAY-10', attachments }]);
+    jira.failures.set('att:100', ['throw-consent']);
+    await expect(handlerFor(jira)({ payload: { targetRevision: null }, context: ctx() })).rejects.toThrow('NEEDS_AUTHENTICATION_ERR');
+    expect(jira.calls.filter((c) => c.op === 'attachment').length).toBeLessThan(15);
+  });
+  it('a body that never arrives or breaks midway is reported for that attachment only', async () => {
+    const { issues, target } = projectFrom('B');
+    const [hang, broken] = issues.flatMap((i) => i.attachments ?? []).map((a) => a.id);
+    const jira = new FakeJira(issues);
+    const gateway = jira.gatewayFor('u');
+    const { input } = await collectProjectScan(
+      {
+        ...gateway,
+        attachmentContent: async (id) => {
+          const r = await gateway.attachmentContent(id);
+          if (id === hang) return { ...r, arrayBuffer: () => new Promise<ArrayBuffer>(() => {}) };
+          if (id === broken) return { ...r, arrayBuffer: () => Promise.reject(new Error('socket closed')) };
+          return r;
+        },
+      },
+      { projectKey: 'PAY', targetRevision: target, evaluatedAt: new Date().toISOString(), budget: { ...DEFAULT_BUDGET, requestTimeoutMs: 50 } },
+    );
+    expect(input.attachments.map((a) => a.fetchStatus)).toEqual(['timeout', 'server_error', 'ok']);
+    expect(input.access.complete).toBe(false);
+  });
+  it('a search body that never arrives ends in an incomplete scan instead of hanging', async () => {
+    const gateway = new FakeJira(reqIssues()).gatewayFor('u');
+    const { input } = await collectProjectScan(
+      { ...gateway, searchJql: async (body) => ({ ...(await gateway.searchJql(body)), json: () => new Promise(() => {}) }) },
+      { projectKey: 'PAY', targetRevision: null, evaluatedAt: new Date().toISOString(), budget: { ...DEFAULT_BUDGET, requestTimeoutMs: 50 } },
+    );
+    expect(input.access.complete).toBe(false);
+    expect(input.access.problems.map((p) => p.ref)).toEqual(['requirements page 1', 'evidence page 1']);
+  });
+  it('a work item returned without its attachment list makes the scan incomplete, because a failure may be hidden', async () => {
+    const { issues, target } = projectFrom('B');
+    const jira = new FakeJira(issues);
+    const gateway = jira.gatewayFor('u');
+    const { input } = await collectProjectScan(
+      {
+        ...gateway,
+        searchJql: async (body) => {
+          const r = await gateway.searchJql(body);
+          const page: any = await r.json();
+          if (body.fields.includes('attachment')) for (const i of page.issues) delete i.fields.attachment;
+          return { ...r, json: async () => page };
+        },
+      },
+      { projectKey: 'PAY', targetRevision: target, evaluatedAt: new Date().toISOString() },
+    );
+    expect(input.attachments).toEqual([]);
+    expect(input.access).toMatchObject({ complete: false, problems: [{ kind: 'issue', status: 'server_error' }] });
+  });
+  it('refuses a result over the Forge response limit with a clear message', async () => {
+    const attachments = Array.from({ length: 9 }, (_, m) => ({
+      id: String(100 + m),
+      filename: 'x.echolock.json',
+      bytes: new TextEncoder().encode(
+        JSON.stringify(buildManifest({ manifestId: `m${m}`, exec: `r${m}`, records: Array.from({ length: 700 }, (_, i) => [`${'t'.repeat(400)}${i}`, 'passed', ['PAY-1']]) }, { issue: 'PAY-10', id: String(m) })),
+      ),
+    }));
+    const r = await handlerFor(new FakeJira([...reqIssues(), { key: 'PAY-10', attachments }]))({ payload: { targetRevision: REV.A }, context: ctx() });
+    expect(r).toMatchObject({ ok: false, error: { code: 'RESULT_TOO_LARGE' } });
+  });
+  it('returns display data for requirements and artifacts, including the ones that failed to download', async () => {
+    const { issues, target } = projectFrom('B');
+    issues[0]!.summary = 'Authentication';
+    issues[1]!.statusCategory = 'something-else';
+    const jira = new FakeJira(issues);
+    jira.failures.set('att:70003', [403]);
+    const r = await handlerFor(jira)({ payload: { targetRevision: target }, context: ctx() });
+    if (!r.ok) throw new Error('fail');
+    expect(r.mode).toBe('live');
+    expect(r.view.release).toBeNull();
+    expect(r.view.requirements['PAY-1']).toEqual({ summary: 'Authentication', statusCategory: 'done' });
+    expect(r.view.requirements['PAY-2']!.statusCategory).toBeNull();
+    expect(r.view.artifacts['PAY-10/70003']).toEqual({ issueKey: 'PAY-10', filename: 'run-payments.echolock.json', size: 2347, fetchStatus: 'forbidden' });
+    expect(Object.keys(r.view.artifacts)).toHaveLength(3);
   });
 });

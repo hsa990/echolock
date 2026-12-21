@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="0.011657042">
+    <testsuite name="test/audit.test.js" timestamp="2026-12-21T21:38:33.274Z" hostname="ci-runner" tests="3" failures="0" errors="0" skipped="1" time="0.003708542">
+        <testcase classname="test/audit.test.js" name="[PAY-3] writes a verifiable, hash-chained entry" time="0.002260291">
+        </testcase>
+        <testcase classname="test/audit.test.js" name="[PAY-3] keeps the correlation ID" time="0.000315875">
+        </testcase>
+        <testcase classname="test/audit.test.js" name="exports the log" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/auth.test.js" timestamp="2026-12-21T21:38:33.278Z" hostname="ci-runner" tests="3" failures="0" errors="0" skipped="0" time="0.00459675">
+        <testcase classname="test/auth.test.js" name="[PAY-1] Authentication and session validation &gt; accepts a fresh session" time="0.002378875">
+        </testcase>
+        <testcase classname="test/auth.test.js" name="[PAY-1] Authentication and session validation &gt; rejects an expired session" time="0.000382792">
+        </testcase>
+        <testcase classname="test/auth.test.js" name="[PAY-1] Authentication and session validation &gt; refuses &quot;&lt;script&gt;&quot; &amp; other invalid user ids" time="0.0003585">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/payments.test.js" timestamp="2026-12-21T21:38:33.279Z" hostname="ci-runner" tests="2" failures="0" errors="0" skipped="0" time="0.00335175">
+        <testcase classname="test/payments.test.js" name="[PAY-2] accepts a valid payment" time="0.001739541">
+        </testcase>
+        <testcase classname="test/payments.test.js" name="[PAY-2] rejects a fractional amount" time="0.000260042">
+        </testcase>
+    </testsuite>
+</testsuites>

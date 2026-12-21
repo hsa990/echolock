@@ -1,92 +1,113 @@
-# ECHOLOCK — Phase 0 validation workspace
+# ECHOLOCK
 
-*Stress-test your proof before you ship.* A Jira (Forge) app that measures how much of a release's verification
-evidence depends on a single recorded execution origin, using **Evidence Fault Injection**: it counterfactually
-withdraws one origin at a time and deterministically re-evaluates which requirements lose support. Read-only.
+**Stress-test your proof before you ship.** By SYNTRA, for Atlassian Codegeist 2026 (Apps for Software Teams).
 
-> **Phase 0 status: validation only.** Verdict REWORK (conditional), see [`validation/DECISION.md`](validation/DECISION.md).
-> Live Forge deployment is BLOCKED pending a human `forge login`.
+A release can show every requirement verified in Jira and still rest on a single test run. ECHOLOCK finds that out.
+It withdraws one recorded execution at a time from the evidence attached to a release and shows exactly which
+requirements lose support. It runs inside Jira on Atlassian Forge and only reads.
 
-ECHOLOCK evaluates *policy satisfaction for recorded evidence*. It does not establish software safety, regulatory
-compliance or evidence authenticity. Provenance is declared, not cryptographically verified.
+| Release | Coverage | N−1 evidence resilience | Why |
+|---|---|---|---|
+| Payments 2.4 | 100% | 0% | One execution supports all three requirements |
+| Payments 2.5 | 100% | 66.7% | Three executions, one requirement each |
+| Payments 2.6 | 100% | 100% | Two executions each cover everything |
+
+These are engine results on real `node:test` runs of a small demo service in a **controlled test environment**. They
+are not customer data, and they are not a measure of real-world accuracy.
+
+## What it does
+
+- **Stress lab.** A dependency graph of executions, evidence and requirements. Withdraw an execution, see every
+  PASS → FAIL or PASS → UNKNOWN change with its reason, and restore in one click. Jira is never changed.
+- **Compare releases.** Two releases with the same coverage, side by side, with their resilience.
+- **Findings.** Specific next steps that name the requirement, the tests, the reason and the limitation.
+- **Evidence.** Every file read, how it was used, and what could not be read.
+- **Activity.** What you ran in this session. It is not stored.
+- **Setup.** Steps for your own project, plus sample evidence files written for your work item keys.
+
+Results come from a deterministic policy, `fail-dominant/v2`. No AI model calculates a status or a score.
+
+## Try it
+
+- In Jira: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+- Evidence format and the JUnit converter: [docs/EVIDENCE_FORMAT.md](docs/EVIDENCE_FORMAT.md)
+- Security, privacy and limitations: [docs/SECURITY_AND_LIMITATIONS.md](docs/SECURITY_AND_LIMITATIONS.md), [PRIVACY.md](PRIVACY.md)
+- Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+
+Without a Jira site, run the same interface, resolver code and engine against an in-memory Jira. Use Node 22 or 24:
+
+```bash
+npm ci
+npx vite --config static/app/vite.config.ts --mode preview-local
+```
+
+Then open http://localhost:5178. The page is labelled as a local preview.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Jira["Jira Cloud (your site)"]
+    V["Release (Fix version)<br/>declares the target revision"]
+    R["Work items labelled<br/>echolock-requirement"]
+    A["Attachments<br/>*.echolock.json"]
+  end
+  subgraph Forge["Atlassian Forge"]
+    F["Resolver<br/>asUser(), read:jira-work"]
+    P["Strict parsing<br/>size, depth, schema"]
+    E["Deterministic engine<br/>fail-dominant/v2"]
+    U["Custom UI<br/>graph, stress lab, findings"]
+  end
+  T["Your test runner"] -->|"JUnit XML converter"| A
+  V --> F
+  R --> F
+  A --> F
+  F --> P --> E --> U
+```
+
+1. The resolver reads the release's work items and evidence files **as the current user**. It stores nothing.
+2. Each file is checked for size, encoding, nesting and a strict schema. Identical copies are counted once.
+3. Evidence is usable only if it passed, at the target revision, with a recorded producer and execution id.
+4. The engine evaluates every requirement, then evaluates again with each execution withdrawn.
+
+A recorded failure keeps a requirement at FAIL, and withdrawing an execution can never hide it. If part of the scan
+could not be read, resilience is withheld and shown as N/A.
+
+## Tests
+
+```bash
+npm run typecheck
+npm test
+npm run test:demo
+npm run build
+```
+
+The suites cover the engine, 36 scenarios (32 with expected results
+written before the engine, 4 added before the policy v2 change), the Jira adapter
+against a fake Jira, security properties, the presentation layer and the tools. See
+[validation/VALIDATION_REPORT.md](validation/VALIDATION_REPORT.md) for the Phase 0 record.
 
 ## Layout
 
 ```
-manifest.yml                 Forge manifest (jira:projectPage, read:jira-work only, no egress)
-src/schemas/                 echolock.evidence/v1 strict schema + limits
-src/engine/                  pure deterministic engine (no Forge/React imports)
-src/adapters/                read-only Jira gateway (pagination, budgets, retries) + SHA-256
-src/resolver/                Forge resolver (context-only tenancy) + testable core
-static/validation-ui/        Custom UI (React); `--mode preview-local` runs the engine in-browser on demo evidence
-demo/payment-service/        harmless demo service with real node:test suites (controlled test environment)
-demo/evidence-generator/     runs the suites, writes manifests; builds scenarios A–H
-fixtures/scenarios/          36 predefined benchmark scenarios (expectations written before the engine)
-fixtures/evidence/generated/ manifests + raw runner events from real executions (A–H)
-tests/                       unit, integration, security, performance, benchmark
-validation/                  RESEARCH, ARCHITECTURE, THREAT_MODEL, TEST_PLAN, VALIDATION_REPORT, DECISION, results/
+manifest.yml              Forge manifest: one project page, one scope, no egress
+src/engine/               pure deterministic engine
+src/schemas/              echolock.evidence/v1
+src/adapters/             read-only Jira access with budgets and retries
+src/resolver/             releases, scan, sample and kit handlers
+src/presentation/         graph, layout, recommendations and activity, derived from engine output
+src/sample/               sample releases built from real demo runs
+static/app/               Custom UI (React)
+tools/                    JUnit converter and demo seeder
+demo/                     demo payment service and evidence generator
+tests/, fixtures/         suites and scenarios
+validation/               research, threat model, test plan, report
+submission/               Devpost text and video script
 ```
-
-## Reproduce locally (no Atlassian account needed)
-
-Requires Node 22+ (validated on Node 26.14) and git.
-
-```bash
-cd echolock && npm ci
-```
-
-```bash
-npm test
-```
-
-```bash
-npx tsc --noEmit
-```
-
-```bash
-cd demo/payment-service && node --test test/
-```
-
-Regenerate real evidence (needs a clean git tree for `demo/payment-service`; writes `fixtures/evidence/generated/`):
-
-```bash
-node demo/evidence-generator/build-scenarios.mjs
-```
-
-One ad-hoc manifest:
-
-```bash
-node demo/evidence-generator/generate.mjs --suites auth,payments --out /tmp/run.echolock.json
-```
-
-Local UI preview with the real engine (clearly bannered "LOCAL PREVIEW — not connected to Jira"):
-
-```bash
-npx vite --config static/validation-ui/vite.config.ts --mode preview-local
-```
-
-Then open http://localhost:5178, pick a scenario, press **Withdraw** on an origin, then **Restore baseline**.
-
-Outputs: `validation/results/test-run.txt`, `benchmark.json`, `performance.json`, `demo-tests.txt`, UI screenshots.
-
-## Live (BLOCKED — human steps)
-
-1. Use Node 24 (the Forge CLI warns on Node 26): `nvm install 24 && nvm use 24`.
-2. Create an API token at id.atlassian.com → Security → API tokens, then run `npx forge login`.
-3. Get a Jira Cloud developer site (Forge "getting started" docs link a free developer site).
-4. `npx forge register` (replaces the placeholder `app.id` in `manifest.yml`).
-5. `npx vite build --config static/validation-ui/vite.config.ts`
-6. `npx forge lint && npx forge deploy`
-7. `npx forge install --product jira --site <your-site>.atlassian.net`
-8. Seed a test project with key `PAY`: issues PAY-1, PAY-2, PAY-3 labelled `echolock-requirement`; one or more
-   evidence issues with the `*.echolock.json` files from a folder in `fixtures/evidence/generated/` attached. If the
-   real issue keys differ, edit `demo/evidence-generator/requirements.map.json` and regenerate.
-9. Open the project → **ECHOLOCK** page, paste the `targetRevision` from that folder's `scenario.json`, **Scan project**.
-10. Record scan time (shown under "Scan completeness"), then repeat with a user who cannot see one evidence issue.
 
 ## Evidence manifest (`*.echolock.json`)
 
-See `src/schemas/evidence-v1.ts`. Minimum example:
+Minimum example:
 
 ```json
 {
@@ -103,3 +124,10 @@ See `src/schemas/evidence-v1.ts`. Minimum example:
   ]
 }
 ```
+
+## What it does not claim
+
+ECHOLOCK measures whether *recorded* evidence satisfies a policy. It does not prove that software is safe, secure or
+compliant. Origins are declared, not cryptographically verified, and two separate executions can still share a
+pipeline, a machine or a wrong test. Withdrawing one element at a time is a well-known technique; what ECHOLOCK adds is
+applying it to verification evidence in Jira.

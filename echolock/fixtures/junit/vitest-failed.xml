@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="1" errors="0" time="0.024810291">
+    <testsuite name="test/audit.test.js" timestamp="2026-12-21T21:38:34.254Z" hostname="ci-runner" tests="3" failures="1" errors="0" skipped="1" time="0.012512583">
+        <testcase classname="test/audit.test.js" name="[PAY-3] writes a verifiable, hash-chained entry" time="0.002095">
+        </testcase>
+        <testcase classname="test/audit.test.js" name="[PAY-3] keeps the correlation ID" time="0.008792333">
+            <failure message="expected undefined to be &apos;c-1&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected undefined to be &apos;c-1&apos; // Object.is equality
+
+- Expected: 
+&quot;c-1&quot;
+
++ Received: 
+undefined
+
+ ❯ test/audit.test.js:5:87
+            </failure>
+        </testcase>
+        <testcase classname="test/audit.test.js" name="exports the log" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/auth.test.js" timestamp="2026-12-21T21:38:34.262Z" hostname="ci-runner" tests="3" failures="0" errors="0" skipped="0" time="0.004254">
+        <testcase classname="test/auth.test.js" name="[PAY-1] Authentication and session validation &gt; accepts a fresh session" time="0.002134375">
+        </testcase>
+        <testcase classname="test/auth.test.js" name="[PAY-1] Authentication and session validation &gt; rejects an expired session" time="0.000405875">
+        </testcase>
+        <testcase classname="test/auth.test.js" name="[PAY-1] Authentication and session validation &gt; refuses &quot;&lt;script&gt;&quot; &amp; other invalid user ids" time="0.000328625">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/payments.test.js" timestamp="2026-12-21T21:38:34.262Z" hostname="ci-runner" tests="2" failures="0" errors="0" skipped="0" time="0.008043708">
+        <testcase classname="test/payments.test.js" name="[PAY-2] accepts a valid payment" time="0.0043755">
+        </testcase>
+        <testcase classname="test/payments.test.js" name="[PAY-2] rejects a fractional amount" time="0.000335167">
+        </testcase>
+    </testsuite>
+</testsuites>
