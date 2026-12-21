@@ -2,6 +2,7 @@
 
 > Phase 0 record, 16 December 2026, kept as written. `static/validation-ui` is now `static/app`. See the
 > [README](../README.md) for the current state.
+> Items marked BLOCKED here for lack of a login or site were later tried: see [LIVE_VALIDATION.md](LIVE_VALIDATION.md).
 
 Date: 2026-12-16 · Environment: macOS arm64, Node v26.14.0, npm 11.21.3 · Repo: `CODEGEIST/` (git; see history)
 Status vocabulary: **PASS** executed and met criteria · **FAIL** executed and did not · **BLOCKED** prerequisite

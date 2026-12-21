@@ -15,6 +15,8 @@ requirements lose support. It runs inside Jira on Atlassian Forge and only reads
 These are engine results on real `node:test` runs of a small demo service in a **controlled test environment**. They
 are not customer data, and they are not a measure of real-world accuracy.
 
+![Payments 2.4 in Jira: full coverage, zero resilience](submission/screenshots/live/01-stress-lab-baseline.jpg)
+
 ## What it does
 
 - **Stress lab.** A dependency graph of executions, evidence and requirements. Withdraw an execution, see every
@@ -84,8 +86,11 @@ npm run build
 
 The suites cover the engine, 36 scenarios (32 with expected results
 written before the engine, 4 added before the policy v2 change), the Jira adapter
-against a fake Jira, security properties, the presentation layer and the tools. See
-[validation/VALIDATION_REPORT.md](validation/VALIDATION_REPORT.md) for the Phase 0 record.
+against a fake Jira, security properties, the presentation layer and the tools.
+
+The installed app was also checked by hand in a real Jira Cloud site:
+[validation/LIVE_VALIDATION.md](validation/LIVE_VALIDATION.md) has the results and what was not covered.
+[validation/VALIDATION_REPORT.md](validation/VALIDATION_REPORT.md) is the earlier Phase 0 record.
 
 ## Layout
 
@@ -102,7 +107,7 @@ tools/                    JUnit converter and demo seeder
 demo/                     demo payment service and evidence generator
 tests/, fixtures/         suites and scenarios
 validation/               research, threat model, test plan, report
-submission/               Devpost text and video script
+submission/               Devpost text, video script and screenshots
 ```
 
 ## Evidence manifest (`*.echolock.json`)

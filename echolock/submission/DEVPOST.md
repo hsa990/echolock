@@ -50,6 +50,13 @@ corrected the affected expected results and added four scenarios, and changed th
 ECHOLOCK is a Forge app (`jira:projectPage`, a resolver function and Custom UI) that works on Jira releases, work items
 and attachments through the Jira REST API.
 
+## What we checked in real Jira
+
+We installed the development build on a Jira Cloud site and ran 12 checks by hand, from reading attachments to reassessing
+a release after attaching a second run. All 12 passed. Status, update time, attachments and history of the 16 work items we compared
+were the same before and after a withdrawal. Testing in Jira also found six display and navigation problems that our local preview
+had missed, and we fixed them. We used one site and one administrator account.
+
 ## What was hard
 
 Being honest about partial data. If Jira refuses one attachment, it is tempting to show a number anyway. ECHOLOCK marks the
@@ -74,7 +81,7 @@ Signed evidence, so that origins can be verified and not only declared, and losi
 ## Testing instructions for judges
 
 1. Open the installation link as an admin of a Jira Cloud site and approve `read:jira-work`.
-2. Open a software project and choose **ECHOLOCK**.
+2. Open a software project (a "space" on newer sites) and choose **ECHOLOCK** in the top tabs, or under **More**.
 3. **One minute, no setup:** choose **Try it with sample data**, withdraw the execution, restore, then open **Compare
    releases** and choose Payments 2.6.
 4. **Five minutes, your own Jira data:** open **Setup** and follow the steps. The app writes sample evidence files for

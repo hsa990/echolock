@@ -30,4 +30,6 @@ The full analysis is in [../validation/THREAT_MODEL.md](../validation/THREAT_MOD
 - **The target revision is declared** in the release description or typed in. It is not checked against a repository.
 - **Whole-project scope** ignores Fix version and can be too large for one scan.
 - **No history.** The activity list lasts for one page visit and is not an audit log.
+- **Live testing so far** used one site and one administrator. A second user, a second site and Jira's dark theme have not
+  been tried live. See [LIVE_VALIDATION.md](../validation/LIVE_VALIDATION.md).
 - **Demo evidence** comes from a controlled test environment. No customer data and no real-world accuracy claim.
