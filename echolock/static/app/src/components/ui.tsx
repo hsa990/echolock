@@ -9,6 +9,11 @@ const GLYPH: Record<Status, ReactNode> = {
 };
 const WORD: Record<Status, string> = { PASS: 'Supported', FAIL: 'Not supported', UNKNOWN: 'Unknown' };
 
+/** Moves focus after React has replaced the focused control. Does not scroll. */
+export function focusSoon(selector: string) {
+  requestAnimationFrame(() => document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+}
+
 /** Shape, word and color all carry the status. */
 export function StatusMark({ status, label = true }: { status: Status; label?: boolean }) {
   return (
@@ -34,9 +39,9 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   return <div className="empty"><h3>{title}</h3>{children}</div>;
 }
 
-export function Notice({ tone, title, children, action }: { tone: 'danger' | 'warning' | 'info' | 'good'; title: string; children?: ReactNode; action?: ReactNode }) {
+export function Notice({ tone, title, children, action, quiet = false }: { quiet?: boolean; tone: 'danger' | 'warning' | 'info' | 'good'; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className={`notice notice-${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
+    <div className={`notice notice-${tone}`} role={quiet ? undefined : tone === 'danger' ? 'alert' : 'status'}>
       <div><strong>{title}</strong>{children && <div className="notice-body">{children}</div>}</div>
       {action}
     </div>

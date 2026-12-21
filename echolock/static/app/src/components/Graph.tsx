@@ -32,20 +32,26 @@ function evidenceLabel(n: EvidenceNode) {
 
 interface Props {
   topology: Topology;
+  /** False for a partial scan: nothing may then be called safe. */
+  complete: boolean;
   view: ScanView;
   selected: string | null;
   onSelect: (id: string | null) => void;
   onWithdraw: (originKey: string | null) => void;
 }
 
-export function Graph({ topology, view, selected, onSelect, onWithdraw }: Props) {
+export function Graph({ topology, complete, view, selected, onSelect, onWithdraw }: Props) {
   const [ref, width] = useWidth();
   const [zoom, setZoom] = useState(1);
   const colWidth = width >= 900 ? 240 : 204;
   const canvasW = Math.max(width - 2, colWidth * 3 + 150);
   const layout = useMemo(() => layoutTopology(topology, { ...SIZES, width: canvasW, gap: GAP, colWidth }), [topology, canvasW, colWidth]);
   const fit = width > 0 ? Math.min(1, (width - 2) / canvasW, 620 / layout.height) : 1;
-  useEffect(() => setZoom(Math.max(0.5, fit)), [fit]);
+  // Start readable and let the workspace scroll. "Fit" shrinks further, on request.
+  const initial = width > 0 ? Math.max(0.85, Math.min(1, (width - 2) / canvasW)) : 1;
+  useEffect(() => setZoom(initial), [initial]);
+  // DOM order follows the visual order, so Tab moves down each column.
+  const byY = (a: { id: string }, b: { id: string }) => (layout.nodes[a.id]?.y ?? 0) - (layout.nodes[b.id]?.y ?? 0);
   const lit = useMemo(() => (selected ? connectedIds(topology, selected) : null), [topology, selected]);
   const dim = (id: string) => (lit && !lit.has(id) ? ' dim' : '');
   const box = (id: string) => {
@@ -86,8 +92,8 @@ export function Graph({ topology, view, selected, onSelect, onWithdraw }: Props)
                   );
                 })}
               </svg>
-              {topology.origins.map((n) => <Origin key={n.id} n={n} style={box(n.id)} cls={dim(n.id)} selected={selected === n.id} onPick={() => pick(n.id)} onWithdraw={onWithdraw} />)}
-              {topology.evidence.map((n) => (
+              {[...topology.origins].sort(byY).map((n) => <Origin key={n.id} complete={complete} n={n} style={box(n.id)} cls={dim(n.id)} selected={selected === n.id} onPick={() => pick(n.id)} onWithdraw={onWithdraw} />)}
+              {[...topology.evidence].sort(byY).map((n) => (
                 <button key={n.id} type="button" className={`node evidence tone-${n.tone}${n.withdrawn ? ' withdrawn' : ''}${dim(n.id)}`} style={box(n.id)} aria-pressed={selected === n.id} onClick={() => pick(n.id)}
                   aria-label={`Evidence: ${evidenceLabel(n)}${n.withdrawn ? ', withdrawn' : ''}. From ${n.sources.map((s) => view.artifacts[s]?.filename ?? s).join(', ')}. References ${n.requirements.join(', ') || 'no requirement in scope'}.`}>
                   <span className="node-title">{evidenceLabel(n)}</span>
@@ -112,13 +118,13 @@ export function Graph({ topology, view, selected, onSelect, onWithdraw }: Props)
 
 type NodeProps<T> = { n: T; style: React.CSSProperties; cls: string; selected: boolean; onPick: () => void };
 
-function Origin({ n, style, cls, selected, onPick, onWithdraw }: NodeProps<OriginNode> & { onWithdraw: (k: string | null) => void }) {
+function Origin({ n, style, cls, selected, onPick, onWithdraw, complete }: NodeProps<OriginNode> & { complete: boolean; onWithdraw: (k: string | null) => void }) {
   if (n.originKey === null) {
     return (
       <div className={`node origin unresolved${cls}`} style={style}>
         <button type="button" className="node-main" aria-pressed={selected} onClick={onPick}>
-          <span className="node-title">Unresolved origin</span>
-          <span className="node-sub">No execution id recorded, so it cannot be withdrawn or credited</span>
+          <span className="node-title">Unresolved execution</span>
+          <span className="node-sub">No execution id recorded, so it cannot support a requirement</span>
         </button>
       </div>
     );
@@ -131,8 +137,8 @@ function Origin({ n, style, cls, selected, onPick, onWithdraw }: NodeProps<Origi
         <span className="node-sub mono" title={n.namespace}>{n.namespace}</span>
       </button>
       <div className="node-foot">
-        <span className={n.blast.count ? 'blast hot' : 'blast'}>{n.blast.count ? `Holds ${n.blast.count} of ${n.blast.denominator}` : 'Not critical'}</span>
-        <button type="button" className={n.withdrawn ? 'mini on' : 'mini'} onClick={() => onWithdraw(n.withdrawn ? null : n.originKey)}>{n.withdrawn ? 'Restore' : 'Withdraw'}</button>
+        <span className={n.blast.count ? 'blast hot' : 'blast'}>{n.blast.count ? `Holds ${n.blast.count} of ${n.blast.denominator}` : complete ? 'Not critical' : 'None in partial data'}</span>
+        <button type="button" className={n.withdrawn ? 'mini on' : 'mini'} aria-label={`${n.withdrawn ? 'Restore' : 'Withdraw'} execution ${shortExec(n.executionId)}`} onClick={() => onWithdraw(n.withdrawn ? null : n.originKey)}>{n.withdrawn ? 'Restore' : 'Withdraw'}</button>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Analysis } from '../../../../src/engine/types';
 import type { ReleaseInfo, SampleId, ScanStats, ScanView } from '../../../../src/contracts';
 import type { ActivityEvent, Recommendation } from '../../../../src/presentation/types';
+import { evidenceExample } from '../../../../src/sample/format-example';
 import { api } from '../api';
 import { dateTime, plural, shortOrigin, shortSha, time } from '../format';
 import { Empty, IssueLink, IssueList, Notice, StatusMark } from './ui';
@@ -25,7 +26,7 @@ export function Findings({ a, recs, live, onShow }: { a: Analysis; recs: Recomme
                   <p><strong>Next:</strong> {r.action}</p>
                   <p className="fine">Limitation: {r.limitation}</p>
                 </div>
-                {(r.originKey || r.requirements[0]) && <button type="button" onClick={() => onShow(r.originKey ? `origin:${r.originKey}` : `req:${r.requirements[0]}`)}>Show in graph</button>}
+                {(r.originKey || r.requirements[0]) && <button type="button" onClick={() => onShow(r.originKey ? `origin:${r.originKey}` : `req:${r.requirements[0]}`)}>Show in graph<span className="sr-only">: {r.title}</span></button>}
               </li>
             ))}
           </ol>
@@ -52,7 +53,7 @@ export function Evidence({ a, view, stats, live }: { a: Analysis; view: ScanView
     <>
       <section aria-labelledby="art-h">
         <h2 id="art-h">Evidence files ({refs.length})</h2>
-        {refs.length === 0 ? <Empty title="No evidence files found"><p>Attach a file ending in <code>.echolock.json</code> to a work item in this scope.</p></Empty> : (
+        {refs.length === 0 && !a.scan.complete ? <Empty title="No evidence files could be read"><p>The scan is incomplete, so some may exist. See the scan record below.</p></Empty> : refs.length === 0 ? <Empty title="No evidence files found"><p>Attach a file ending in <code>.echolock.json</code> to a work item in this scope.</p></Empty> : (
           <div className="table-wrap"><table>
             <thead><tr><th scope="col">File</th><th scope="col">Work item</th><th scope="col">Used as</th><th scope="col">Execution</th><th scope="col">Tests</th></tr></thead>
             <tbody>
@@ -61,14 +62,15 @@ export function Evidence({ a, view, stats, live }: { a: Analysis; view: ScanView
                 const units = a.units.filter((u) => u.sources.includes(ref));
                 const dup = byTarget.get(`DUPLICATE_ARTIFACT|att:${ref}`);
                 const bad = byTarget.get(`INVALID_MANIFEST|att:${ref}`);
-                const origin = a.origins.find((o) => o.attachments.includes(ref));
-                const use = f.fetchStatus !== 'ok' && f.fetchStatus !== 'too_large' ? `Not read (${f.fetchStatus.replace(/_/g, ' ')})` : bad ? 'Rejected' : dup ? 'Identical copy, adds nothing' : byTarget.has(`STALE_EVIDENCE|att:${ref}`) ? 'Another revision' : 'Evaluated';
+                const origins = a.origins.filter((o) => o.attachments.includes(ref));
+                const unread = f.fetchStatus !== 'ok' && f.fetchStatus !== 'too_large';
+                const use = unread ? `Not read (${f.fetchStatus.replace(/_/g, ' ')})` : bad ? 'Rejected' : dup ? 'Identical copy, adds nothing' : units.length === 0 ? 'Not evaluated (scan limit)' : byTarget.has(`STALE_EVIDENCE|att:${ref}`) ? 'Another revision' : 'Evaluated';
                 return (
                   <tr key={ref}>
                     <th scope="row" className="mono wrap">{f.filename}{bad && <div className="fine">{bad}</div>}</th>
                     <td><IssueLink k={f.issueKey} live={live} /></td>
                     <td>{use}</td>
-                    <td className="mono" title={origin?.originKey}>{origin ? shortOrigin(origin.originKey) : dup || bad ? '' : 'Unresolved'}</td>
+                    <td className="mono" title={origins.map((o) => o.originKey).join('\n') || undefined}>{origins.length ? origins.map((o) => shortOrigin(o.originKey)).join(', ') : units.length ? 'Unresolved' : ''}</td>
                     <td>{units.length > 0 && <details><summary>{plural(units.length, 'test')}</summary><ul className="tests">{units.map((u) => <li key={u.unitId}><b>{u.result}</b> {u.testId}</li>)}</ul></details>}</td>
                   </tr>
                 );
@@ -135,6 +137,7 @@ export function Setup({ releases, projectKey, suggestedKeys }: { releases: Relea
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const valid = keys.every((k) => KEY_RE.test(k)) && new Set(keys).size === 3;
+  const example = evidenceExample(KEY_RE.test(keys[0]!) ? keys[0]! : `${projectKey || 'KEY'}-1`, releases.find((r) => r.declaredRevision)?.declaredRevision ?? '0123456789abcdef0123456789abcdef01234567');
   const NAMES = ['Authentication', 'Payment validation', 'Audit log'];
 
   async function build() {
@@ -169,12 +172,13 @@ export function Setup({ releases, projectKey, suggestedKeys }: { releases: Relea
             <p>These come from real runs of a small demo payment service in a controlled test environment. Enter three of your requirement keys and ECHOLOCK writes them into the files.</p>
             <div className="kit-keys">
               {NAMES.map((n, i) => (
-                <label key={n}>{n}<input className="mono" value={keys[i]} placeholder={`${projectKey || 'KEY'}-${i + 1}`} spellCheck={false} onChange={(e) => setKeys(keys.map((k, j) => (j === i ? e.target.value.trim().toUpperCase() : k)))} aria-invalid={keys[i] !== '' && !KEY_RE.test(keys[i]!)} /></label>
+                <label key={n}>{n}<input className="mono" value={keys[i]} placeholder={`${projectKey || 'KEY'}-${i + 1}`} spellCheck={false} disabled={busy} onChange={(e) => { setKeys(keys.map((k, j) => (j === i ? e.target.value.trim().toUpperCase() : k))); setOut(null); }} aria-invalid={keys[i] !== '' && !KEY_RE.test(keys[i]!)} /></label>
               ))}
-              <label>Evidence set<select value={kit} onChange={(e) => { setKit(e.target.value as SampleId); setOut(null); }}>{KITS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>
-              <button type="button" className="primary" disabled={!valid || busy} onClick={() => void build()}>{busy ? 'Preparing…' : 'Prepare files'}</button>
+              <label>Evidence set<select value={kit} disabled={busy} onChange={(e) => { setKit(e.target.value as SampleId); setOut(null); }}>{KITS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>
+              <button type="button" className="primary" aria-disabled={busy} disabled={!valid} onClick={() => { if (!busy) void build(); }}>{busy ? 'Preparing…' : 'Prepare files'}</button>
             </div>
             {!valid && <p className="fine">Enter three different work item keys, for example {projectKey || 'PAY'}-1.</p>}
+            <p className="sr-only" role="status">{out ? `${plural(out.files.length, 'file')} ready` : ''}</p>
             {error && <Notice tone="danger" title="The files could not be prepared">{error}</Notice>}
             {out && (
               <ul className="files">
@@ -186,11 +190,12 @@ export function Setup({ releases, projectKey, suggestedKeys }: { releases: Relea
         </li>
         <li>
           <h3>Run the experiment</h3>
-          <p>Attach only <code>run-all-1.echolock.json</code> and analyze the release: every requirement is supported, and withdrawing that one execution removes all of it. Then attach <code>run-all-2.echolock.json</code> and choose Reassess. Resilience changes only if the new evidence is usable.</p>
+          <p>With the set <strong>Two full executions</strong>, attach only <code>run-all-1.echolock.json</code> and analyze the release: every requirement is supported, and withdrawing that one execution removes all of it. Keep this page open, attach <code>run-all-2.echolock.json</code> in a second browser tab, then come back and choose Reassess. Resilience changes only if the new evidence is usable.</p>
         </li>
       </ol>
-      <h3>From your own pipeline</h3>
-      <p>The repository includes a converter from JUnit XML, which most test runners can produce, and the full evidence format. Files over 512 KB, with unknown fields or with an abbreviated SHA are rejected.</p>
+      <h3>Use your own test results</h3>
+      <p>Write one file per test run, named <code>anything.echolock.json</code>. Use the same execution id only for results from the same run. Results are <code>passed</code>, <code>failed</code>, <code>error</code> or <code>skipped</code>. Files over 512 KB, with unknown fields or with an abbreviated SHA are rejected.</p>
+      <details><summary>Show a minimal evidence file</summary><pre tabIndex={0}>{example}</pre><CopyButton text={example} label="Copy example" /></details>
     </section>
   );
 }
@@ -207,18 +212,18 @@ function FileRow({ filename, content }: { filename: string; content: string }) {
   return (
     <li>
       <span className="mono wrap">{filename}</span>
-      <button type="button" onClick={download}>Download</button>
-      <CopyButton text={content} label="Copy contents" />
+      <button type="button" aria-label={`Download ${filename}`} onClick={download}>Download</button>
+      <CopyButton text={content} label="Copy contents" of={filename} />
     </li>
   );
 }
 
-function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
+function CopyButton({ text, label = 'Copy', of }: { text: string; label?: string; of?: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   return (
     <button type="button" onClick={() => {
       navigator.clipboard.writeText(text).then(() => setState('done'), () => setState('failed')).finally(() => setTimeout(() => setState('idle'), 2000));
-    }}><span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Select and copy manually' : label}</span></button>
+    }}><span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Select and copy manually' : label}</span>{of && <span className="sr-only"> of {of}</span>}</button>
   );
 }
 function Copy({ text }: { text: string }) {

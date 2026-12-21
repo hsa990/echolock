@@ -1,5 +1,8 @@
 # ECHOLOCK Phase 0 — Validation report
 
+> Phase 0 record, 16 December 2026, kept as written. `static/validation-ui` is now `static/app`. See the
+> [README](../README.md) for the current state.
+
 Date: 2026-12-16 · Environment: macOS arm64, Node v26.14.0, npm 11.21.3 · Repo: `CODEGEIST/` (git; see history)
 Status vocabulary: **PASS** executed and met criteria · **FAIL** executed and did not · **BLOCKED** prerequisite
 unavailable · **NOT RUN** not executed.
@@ -178,7 +181,7 @@ No interviews or user feedback exist. The following are the author's assessments
 | Do users separate policy satisfaction from safety? | The UI states it repeatedly; whether it lands is untested. [TO CONFIRM] |
 | Is remediation actionable? | It names the requirement, the origin and the exact tests to re-execute (e.g. "Re-execute audit.log in a separate recorded execution at 5e778ba…"). Concrete, but "separate execution" may still share the pipeline. |
 | Reproducible without a developer? | Locally yes (README). Live: needs a site admin to install and seed issues — **not yet tested**. |
-| Better than counting attachments? | Yes on the benchmark (8/23 resilience errors and 17–37 false PASS for reference methods), but the benchmark is ours. |
+| Better than counting attachments? | Yes on the benchmark (9/27 resilience errors and 17–37 false PASS for reference methods), but the benchmark is ours. |
 
 ## 9. Remaining blockers
 

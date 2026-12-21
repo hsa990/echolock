@@ -8,8 +8,8 @@ import { api } from './api';
 import { Compare, type OkScan } from './components/Compare';
 import { Lab, Readout } from './components/Lab';
 import { Activity, Evidence, Findings, Setup } from './components/Tabs';
-import { Notice } from './components/ui';
-import { plural } from './format';
+import { focusSoon, Notice } from './components/ui';
+import { headline, plural, shortOrigin } from './format';
 import { PreviewControls } from './PreviewControls';
 
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -33,7 +33,7 @@ export function App() {
   const [scan, setScan] = useState<OkScan | null>(null);
   const [scanKey, setScanKey] = useState('');
   const [error, setError] = useState<Extract<ScanResponse, { ok: false }>['error'] | null>(null);
-  const [change, setChange] = useState<(Reassessment & { comparable: boolean }) | null>(null);
+  const [change, setChange] = useState<Reassessment | null>(null);
   const [withdrawn, setWithdrawn] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('lab');
@@ -41,7 +41,25 @@ export function App() {
   const [otherId, setOtherId] = useState('');
   const [other, setOther] = useState<ScanResponse | null>(null);
   const [otherBusy, setOtherBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  // Tickets: a response is used only if nothing has replaced or cancelled the request since.
   const latest = useRef(0);
+  const otherLatest = useRef(0);
+  const scopeChosen = useRef(false);
+
+  const clearCompare = useCallback(() => {
+    otherLatest.current++;
+    setOther(null);
+    setOtherId('');
+    setOtherBusy(false);
+  }, []);
+  const clearResults = useCallback(() => {
+    setScan(null);
+    setChange(null);
+    setWithdrawn(null);
+    setSelected(null);
+    clearCompare();
+  }, [clearCompare]);
 
   const loadReleases = useCallback(async () => {
     const r = await api.releases();
@@ -51,7 +69,8 @@ export function App() {
     setReleases(r.releases);
     setProjectKey(r.projectKey);
     const first = r.releases.find((x) => !x.archived && !x.released && x.declaredRevision) ?? r.releases.find((x) => !x.archived);
-    if (first) { setReleaseId(first.id); setRevision(first.declaredRevision ?? ''); }
+    // Refreshing the list must not overwrite a scope the user has already chosen.
+    if (first && !scopeChosen.current) { setReleaseId(first.id); setRevision(first.declaredRevision ?? ''); }
   }, []);
   useEffect(() => {
     void forgeView.theme?.enable?.().catch(() => undefined);
@@ -63,7 +82,11 @@ export function App() {
 
   const run = useCallback(async (nextMode: Mode, id: string, rev: string) => {
     const ticket = ++latest.current;
+    scopeChosen.current = scopeChosen.current || nextMode === 'live';
+    // Never leave results from one data source under the label of the other.
+    if (scan && scan.mode !== nextMode) clearResults();
     setBusy(true);
+    setStatus('Analyzing.');
     setError(null);
     setMode(nextMode);
     const r = nextMode === 'sample' ? await api.sample(id as SampleId) : await api.scan(id === WHOLE_PROJECT ? null : id, rev || null);
@@ -76,17 +99,19 @@ export function App() {
       setError(r.error);
       setScan(null);
       setChange(null);
+      setStatus('The analysis did not run.');
       setLog((l) => append(l, scanFailed({ at: now(), mode: nextMode, scopeLabel: id === WHOLE_PROJECT ? 'Whole project' : `Release ${id}` }, r.error)));
       return;
     }
     const again = scan !== null && key === scanKey ? reassess(scan.analysis, r.analysis) : null;
-    setChange(again && scan ? { ...again, comparable: scan.analysis.scan.complete && r.analysis.scan.complete } : null);
+    setChange(again);
+    setStatus(`Analysis complete for ${labelOf(r)}. ${headline(r.analysis)}`);
     setScan(r);
     setScanKey(key);
-    if (!again) { setOther(null); setOtherId(''); }
+    if (!again) clearCompare();
     const base = { at: now(), mode: r.mode, scopeLabel: labelOf(r) };
     setLog((l) => append(l, again && scan ? evidenceReassessed(base, scan.analysis, r.analysis) : analysisCompleted(base, r.analysis)));
-  }, [scan, scanKey]);
+  }, [scan, scanKey, clearCompare, clearResults]);
 
   const withdraw = useCallback((originKey: string | null) => {
     if (!scan || originKey === withdrawn) return;
@@ -94,13 +119,18 @@ export function App() {
     if (originKey) setLog((l) => append(l, withdrawalSimulated(base, scan.analysis, originKey)));
     else if (withdrawn) setLog((l) => append(l, baselineRestored(base, scan.analysis, withdrawn)));
     setWithdrawn(originKey);
+    const w = originKey ? scan.analysis.withdrawals.find((x) => x.originKey === originKey) : null;
+    const lost = w ? [...w.toFail, ...w.toUnknown] : [];
+    setStatus(!w ? 'Baseline restored.' : `Execution ${shortOrigin(w.originKey)} withdrawn in the simulation. ${lost.length ? `Lost support: ${lost.join(', ')}.` : scan.analysis.scan.complete ? 'No requirement lost support.' : 'No requirement lost support in the data that could be read.'}`);
   }, [scan, withdrawn]);
 
   async function pickOther(id: string) {
+    const ticket = ++otherLatest.current;
     setOtherId(id);
     setOther(null);
     setOtherBusy(true);
     const r = mode === 'sample' ? await api.sample(id as SampleId) : await api.scan(id, releases.find((x) => x.id === id)?.declaredRevision ?? null);
+    if (ticket !== otherLatest.current) return;
     setOther(r);
     setOtherBusy(false);
   }
@@ -116,6 +146,21 @@ export function App() {
     setTab('lab');
     setSampleId('concentrated');
     await run('sample', 'concentrated', '');
+    focusSoon('#tab-lab');
+  }
+  function showJiraData() {
+    latest.current++; // cancels a sample that is still loading
+    setBusy(false);
+    setStatus('Showing Jira data. Select Analyze to read the release.');
+    setError(null);
+    clearResults();
+    setMode('live');
+    setTab('lab');
+  }
+  /** For controls inside a panel: they unmount with it, so focus moves to the tab they opened. */
+  function goTo(id: Tab) {
+    setTab(id);
+    focusSoon(`#tab-${id}`);
   }
 
   const a = scan?.analysis ?? null;
@@ -132,16 +177,17 @@ export function App() {
       <header className="top">
         <h1><Logo />ECHOLOCK<span>by SYNTRA</span></h1>
         <div className="modes" role="group" aria-label="Data source">
-          <button type="button" aria-pressed={mode === 'live'} onClick={() => { if (mode !== 'live') { setMode('live'); setScan(null); setError(null); setChange(null); setTab('lab'); } }}>Jira data</button>
+          <button type="button" aria-pressed={mode === 'live'} onClick={() => { if (mode !== 'live') showJiraData(); }}>Jira data</button>
           <button type="button" aria-pressed={mode === 'sample'} onClick={() => { if (mode !== 'sample') void openSample(); }}>Sample data</button>
         </div>
       </header>
 
-      {mode === 'sample' && (
+      <p className="sr-only" role="status">{status}</p>
+      {(mode === 'sample' || scan?.mode === 'sample') && (
         <div className="sample-strip" role="note"><strong>Sample data.</strong> Real test runs of a demo payment service in a controlled test environment, evaluated by the same engine. Nothing here comes from your Jira project.</div>
       )}
 
-      <form className="scope" onSubmit={(e) => { e.preventDefault(); if (mode === 'sample') void run('sample', sampleId, ''); else if (revisionOk) void run('live', releaseId, revision); }}>
+      <form className="scope" onSubmit={(e) => { e.preventDefault(); if (busy) return; if (mode === 'sample') void run('sample', sampleId, ''); else if (revisionOk) void run('live', releaseId, revision); }}>
         {mode === 'sample' ? (
           <label className="grow">Release
             <select value={sampleId} onChange={(e) => { const id = e.target.value as SampleId; setSampleId(id); void run('sample', id, ''); }}>
@@ -151,17 +197,17 @@ export function App() {
         ) : (
           <>
             <label>Release
-              <select value={releaseId} onChange={(e) => { setReleaseId(e.target.value); setRevision(releases.find((r) => r.id === e.target.value)?.declaredRevision ?? ''); }}>
+              <select value={releaseId} onChange={(e) => { scopeChosen.current = true; setReleaseId(e.target.value); setRevision(releases.find((r) => r.id === e.target.value)?.declaredRevision ?? ''); }}>
                 {releases.map((r) => <option key={r.id} value={r.id}>{r.name}{r.archived ? ' (archived)' : r.released ? ' (released)' : ''}</option>)}
                 <option value={WHOLE_PROJECT}>Whole project</option>
               </select>
             </label>
             <label className="grow">Target revision
-              <input className="mono" value={revision} onChange={(e) => setRevision(e.target.value.trim().toLowerCase())} placeholder="Full 40-character git SHA" spellCheck={false} aria-invalid={!revisionOk} aria-describedby="rev-note" />
+              <input className="mono" value={revision} onChange={(e) => { scopeChosen.current = true; setRevision(e.target.value.trim().toLowerCase()); }} placeholder="Full 40-character git SHA" spellCheck={false} aria-invalid={!revisionOk} aria-describedby="rev-note" />
             </label>
           </>
         )}
-        <button type="submit" className="primary" disabled={busy || (mode === 'live' && !revisionOk)}>{busy ? 'Analyzing…' : isRerun ? 'Reassess' : 'Analyze'}</button>
+        <button type="submit" className="primary" aria-disabled={busy} disabled={mode === 'live' && !revisionOk}>{busy ? 'Analyzing…' : isRerun ? 'Reassess' : 'Analyze'}</button>
         {mode === 'live' && (
           <p id="rev-note" className="fine">
             {!revisionOk ? 'Enter all 40 hexadecimal characters, or clear the field.'
@@ -171,7 +217,7 @@ export function App() {
           </p>
         )}
       </form>
-      {mode === 'live' && releaseError && <Notice tone="warning" title="Releases">{releaseError}</Notice>}
+      {mode === 'live' && releaseError && <Notice tone="warning" title="Releases" action={<button type="button" onClick={() => void loadReleases()}>Try again</button>}>{releaseError}</Notice>}
 
       {error && (
         <Notice tone="danger" title="The analysis did not run" action={<button type="button" onClick={() => void run(mode, mode === 'sample' ? sampleId : releaseId, mode === 'sample' ? '' : revision)}>Try again</button>}>
@@ -179,39 +225,40 @@ export function App() {
         </Notice>
       )}
 
-      {busy && !scan && <div className="skeleton tall" aria-busy="true"><span className="sr-only">Reading work items and evidence from Jira</span></div>}
+      {busy && !scan && <div className="skeleton tall" aria-busy="true"><span className="sr-only">{mode === 'sample' ? 'Loading the sample' : 'Reading work items and evidence from Jira'}</span></div>}
 
-      {!scan && !busy && !error && tab !== 'setup' && <Intro hasReleases={releases.length > 0} loaded={releasesLoaded} unread={releaseError !== null} onSample={() => void openSample()} onSetup={() => setTab('setup')} />}
+      {!scan && !busy && !error && tab !== 'setup' && <Intro hasReleases={releases.length > 0} loaded={releasesLoaded} unread={releaseError !== null} onSample={() => void openSample()} onSetup={() => goTo('setup')} />}
 
       {a && scan && topology && (
         <>
           {!a.scan.complete && <Notice tone="danger" title="Incomplete scan">{a.scan.problems.length ? `${plural(a.scan.problems.length, 'item')} could not be read` : 'This scope is larger than one scan can evaluate'}, so resilience is withheld and unsupported requirements show as UNKNOWN. Details are in the Evidence tab.</Notice>}
           {change && <ChangeNote c={change} />}
+          {!isRerun && !busy && <Notice tone="warning" title={`Showing results for ${labelOf(scan)}`}>The release or revision above has changed. Select Analyze to load it.</Notice>}
           {/* Simulated figures appear only beside the simulation banner. */}
-          <Readout a={a} sim={tab === 'lab' ? sim : null} />
+          <Readout a={a} name={labelOf(scan)} sim={tab === 'lab' ? sim : null} />
         </>
       )}
 
       {(scan || tab === 'setup') && (
         <>
           <nav className="tabs" role="tablist" aria-label="Views" onKeyDown={(e) => {
-            const i = TABS.findIndex(([id]) => id === tab);
-            const j = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i + TABS.length - 1) % TABS.length : -1;
+            const usable = TABS.map(([id]) => id).filter((id) => scan || id === 'setup');
+            const i = usable.indexOf(tab);
+            const j = e.key === 'ArrowRight' ? (i + 1) % usable.length : e.key === 'ArrowLeft' ? (i + usable.length - 1) % usable.length : -1;
             if (j < 0) return;
             e.preventDefault();
-            setTab(TABS[j]![0]);
-            document.getElementById(`tab-${TABS[j]![0]}`)?.focus();
+            goTo(usable[j]!);
           }}>
             {TABS.map(([id, name]) => (
               <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls="panel" tabIndex={tab === id ? 0 : -1} disabled={!scan && id !== 'setup'} onClick={() => setTab(id)}>
-                {name}{id === 'findings' && recs.length > 0 && <span className="count">{recs.length}</span>}
+                {name}{id === 'findings' && recs.length > 0 && <>{' '}<span className="count">{recs.length}</span></>}
               </button>
             ))}
           </nav>
           <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className={busy ? 'panel busy' : 'panel'}>
-            {tab === 'lab' && a && scan && topology && <Lab a={a} view={scan.view} live={live} topology={topology} sim={sim} next={recs[0] ?? null} onFindings={() => setTab('findings')} selected={selected} onSelect={setSelected} onWithdraw={withdraw} />}
-            {tab === 'compare' && scan && <Compare live={live} releases={releases} currentId={mode === 'sample' ? sampleId : releaseId} current={scan} other={other} otherId={otherId} busy={otherBusy} onPick={(id) => void pickOther(id)} onOpen={openScope} />}
-            {tab === 'findings' && a && <Findings a={a} recs={recs} live={live} onShow={(id) => { setSelected(id); setTab('lab'); }} />}
+            {tab === 'lab' && a && scan && topology && <Lab a={a} view={scan.view} live={live} topology={topology} sim={sim} next={recs[0] ?? null} onFindings={() => goTo('findings')} selected={selected} onSelect={setSelected} onWithdraw={withdraw} />}
+            {tab === 'compare' && scan && <Compare live={live} releases={releases} currentId={scan.view.release?.id ?? WHOLE_PROJECT} current={scan} other={other} otherId={otherId} busy={otherBusy} onPick={(id) => void pickOther(id)} onOpen={openScope} />}
+            {tab === 'findings' && a && <Findings a={a} recs={recs} live={live} onShow={(id) => { setSelected(id); goTo('lab'); }} />}
             {tab === 'evidence' && a && scan && <Evidence a={a} view={scan.view} stats={scan.stats} live={live} />}
             {tab === 'activity' && <Activity log={log} />}
             {tab === 'setup' && <Setup releases={releases} projectKey={projectKey} suggestedKeys={live && a ? a.baseline.requirements.map((r) => r.key) : []} />}
@@ -223,14 +270,26 @@ export function App() {
   );
 }
 
-function ChangeNote({ c }: { c: Reassessment & { comparable: boolean } }) {
+function ChangeNote({ c }: { c: Reassessment }) {
   if (!c.comparable) return <Notice tone="info" title="Reassessed, not comparable">At least one of the two scans was incomplete, so a difference between them may not be a change in the evidence.</Notice>;
   const pct = (n: number | null) => (n === null ? 'N/A' : `${n}%`);
-  const same = c.before.resiliencePercent === c.after.resiliencePercent && c.changes.length === 0 && c.originsAdded.length === 0 && c.originsRemoved.length === 0;
-  const worse = c.after.pass < c.before.pass || (c.after.resiliencePercent ?? 0) < (c.before.resiliencePercent ?? 0);
+  const cov = (x: Reassessment['before']) => x.coveragePercent ?? 0;
+  const res = (x: Reassessment['before']) => x.resiliencePercent ?? 0;
+  const lists = [c.changes, c.originsAdded, c.originsRemoved, c.artifactsAdded, c.requirementsAdded, c.requirementsRemoved];
+  const same = lists.every((l) => l.length === 0) && cov(c.before) === cov(c.after) && res(c.before) === res(c.after);
+  const worse = c.after.pass < c.before.pass || cov(c.after) < cov(c.before) || res(c.after) < res(c.before) || c.changes.some((t) => t.before === 'PASS' || t.after === 'FAIL');
+  const better = !worse && (c.after.pass > c.before.pass || cov(c.after) > cov(c.before) || res(c.after) > res(c.before));
+  const facts = [
+    `Coverage ${c.before.pass}/${c.before.total} → ${c.after.pass}/${c.after.total}`,
+    c.requirementsAdded.length && `requirements added: ${c.requirementsAdded.join(', ')}`,
+    c.requirementsRemoved.length && `requirements removed: ${c.requirementsRemoved.join(', ')}`,
+    c.artifactsAdded.length && `${plural(c.artifactsAdded.length, 'evidence file')} added`,
+    `${plural(c.originsAdded.length, 'execution')} added, ${c.originsRemoved.length} removed`,
+    ...c.changes.map((t) => `${t.key} ${t.before} → ${t.after}`),
+  ].filter(Boolean);
   return (
-    <Notice tone={same ? 'info' : worse ? 'warning' : 'good'} title={same ? 'Reassessed: no change' : `Reassessed: resilience ${pct(c.before.resiliencePercent)} → ${pct(c.after.resiliencePercent)}`}>
-      {same ? 'The same evidence gives the same result.' : `Coverage ${c.before.pass}/${c.before.total} → ${c.after.pass}/${c.after.total}. ${plural(c.originsAdded.length, 'execution')} added, ${c.originsRemoved.length} removed, ${plural(c.changes.length, 'requirement')} changed status.`}
+    <Notice tone={better ? 'good' : worse ? 'warning' : 'info'} title={same ? 'Reassessed: no change' : `Reassessed: resilience ${pct(c.before.resiliencePercent)} → ${pct(c.after.resiliencePercent)}`}>
+      {same ? 'The same evidence gives the same result.' : `${facts.join('. ')}.`}
     </Notice>
   );
 }

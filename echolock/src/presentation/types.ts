@@ -105,4 +105,8 @@ export interface Reassessment {
   originsAdded: string[];
   originsRemoved: string[];
   artifactsAdded: string[];
+  requirementsAdded: string[];
+  requirementsRemoved: string[];
+  /** False when either scan was incomplete: a difference may only reflect what could be read. */
+  comparable: boolean;
 }

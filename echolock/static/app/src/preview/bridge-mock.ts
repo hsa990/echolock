@@ -33,6 +33,7 @@ export const CONDITIONS = {
   normal: 'Normal',
   'second-run': 'Second full run attached to 2.4',
   forbidden: 'One attachment forbidden (403)',
+  partial: 'Two readable runs, one forbidden file',
   'rate-limited': 'Rate limited (429)',
   malformed: 'Malformed file in 2.4',
   empty: 'Empty project',
@@ -46,7 +47,8 @@ export function setPreviewCondition(c: Condition) {
   nextAttachment = 90001;
   jira = c === 'empty' ? new FakeJira([]) : build();
   const evidence = jira.issues.find((i) => i.key === 'PAY-9');
-  if (c === 'second-run') evidence?.attachments?.push({ id: '90999', filename: 'second-run.echolock.json', bytes: enc.encode(buildKit('redundant', ['PAY-1', 'PAY-2', 'PAY-3']).files[1]!.content) });
+  if (c === 'second-run' || c === 'partial') evidence?.attachments?.push({ id: '90999', filename: 'second-run.echolock.json', bytes: enc.encode(buildKit('redundant', ['PAY-1', 'PAY-2', 'PAY-3']).files[1]!.content) });
+  if (c === 'partial') evidence?.attachments?.push({ id: '90997', filename: 'private.echolock.json', bytes: enc.encode('{}') });
   if (c === 'malformed') evidence?.attachments?.push({ id: '90998', filename: 'broken.echolock.json', bytes: enc.encode('{"schemaVersion": "echolock.evidence/v1"') });
 }
 
@@ -62,6 +64,7 @@ export async function invoke(name: string, payload: unknown) {
   await new Promise((r) => setTimeout(r, 250));
   if (condition === 'crash' && name === 'scan') throw new Error('There was an error invoking the function');
   if (condition === 'forbidden') jira.failures.set('att:90001', [403]);
+  if (condition === 'partial') jira.failures.set('att:90997', [403]);
   if (condition === 'rate-limited') jira.failures.set('search:evidence:1', [429, 429, 429, 429]);
   const context = { accountId: 'preview', cloudId: 'preview', extension: { project: { key: 'PAY', id: FakeJira.projectId('PAY') } } } as never;
   return handlers[name]!({ payload, context });

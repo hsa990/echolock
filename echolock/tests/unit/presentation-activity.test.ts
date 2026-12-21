@@ -22,6 +22,26 @@ describe('snapshots and transitions', () => {
     expect(snapshotOf(a, 'nope#1')).toEqual(snapshotOf(a, null));
     expect(snapshotOf(fixture('S17'), null).coveragePercent).toBeNull();
   });
+  it('withholds resilience for an incomplete scan and says that results are partial', () => {
+    const input = scenarios.find((s) => s.id === 'S01')!.input;
+    const partial = analyze({ ...input, access: { complete: false, problems: [{ kind: 'attachment', ref: 'PAY-9/1', status: 'forbidden' }] } }, nodeHasher);
+    const whole = fixture('S01');
+    expect(partial.baseline.counts.pass).toBeGreaterThan(0);
+    expect(snapshotOf(partial, null).resiliencePercent).toBeNull();
+    expect(analysisCompleted(base, partial).detail).toContain('N-1 resilience not available');
+    expect(withdrawalSimulated(base, partial, R1).detail).toContain('results are partial');
+    expect(baselineRestored(base, partial, R1).detail).toContain('results are partial');
+    expect(evidenceReassessed(base, partial, whole).detail).toContain('not directly comparable');
+    expect(reassess(partial, whole).comparable).toBe(false);
+    expect(reassess(whole, whole).comparable).toBe(true);
+  });
+  it('reports requirements added or removed between two scans', () => {
+    const input = scenarios.find((s) => s.id === 'S01')!.input;
+    const more = analyze({ ...input, requirements: [...input.requirements, { ...input.requirements[0]!, key: 'PAY-77' }] }, nodeHasher);
+    const whole = fixture('S01');
+    expect(reassess(whole, more)).toMatchObject({ requirementsAdded: ['PAY-77'], requirementsRemoved: [], changes: [] });
+    expect(reassess(more, whole)).toMatchObject({ requirementsAdded: [], requirementsRemoved: ['PAY-77'] });
+  });
   it('lists status changes and nothing for an unknown origin', () => {
     const a = fixture('S01');
     expect(transitionsFor(a, R1)).toEqual(['PAY-1', 'PAY-2', 'PAY-3'].map((key) => ({ key, before: 'PASS', after: 'FAIL' })));

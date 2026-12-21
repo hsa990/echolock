@@ -22,7 +22,7 @@ export function resilienceReading(a: Analysis): Reading {
 }
 export function coverageReading(a: Analysis): Reading {
   const { pass, total } = a.baseline.counts;
-  if (a.baseline.coveragePercent === null) return { value: 'N/A', note: 'No requirements in scope', tone: 'muted' };
+  if (a.baseline.coveragePercent === null) return { value: 'N/A', note: a.scan.complete ? 'No requirements in scope' : 'No requirements could be read', tone: 'muted' };
   return {
     value: `${a.baseline.coveragePercent}%`,
     note: `${pass} of ${total} requirements supported${a.scan.complete ? '' : ' (partial scan)'}`,
@@ -35,12 +35,13 @@ export function headline(a: Analysis): string {
   const { pass, fail, unknown, total } = a.baseline.counts;
   if (!a.scan.complete) return 'This scan is incomplete, so treat every figure here as partial.';
   if (total === 0) return 'No verification requirements were found in this scope.';
-  if (pass === 0) return `None of the ${total} requirements has usable evidence.`;
   const max = a.resilience.maxBlastRadius;
   const all = pass === total;
+  const rest = `${fail ? `, ${fail} failing or missing evidence` : ''}${unknown ? `, ${unknown} unknown` : ''}.`;
+  if (pass === 0) return `${total === 1 ? 'The only requirement is not supported' : `None of the ${total} requirements is supported`}${rest}`;
   const lead = all
     ? total === 1 ? 'The only requirement is supported.' : `All ${total} requirements are supported.`
-    : `${pass} of ${total} requirements ${pass === 1 ? 'is' : 'are'} supported${fail ? `, ${fail} failing or missing evidence` : ''}${unknown ? `, ${unknown} unknown` : ''}.`;
+    : `${pass} of ${total} requirements ${pass === 1 ? 'is' : 'are'} supported${rest}`;
   if (!max) return lead;
   if (max.count === 0) return `${lead} No single execution is critical.`;
   if (max.count === pass && pass > 1) return `${lead} One execution is holding up ${all ? 'every one of them' : 'every supported one'}.`;

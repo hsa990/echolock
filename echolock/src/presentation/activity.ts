@@ -21,7 +21,9 @@ const plural = (n: number, one: string, many: string): string => (n === 1 ? one 
 export function snapshotOf(analysis: Analysis, withdrawnOrigin: string | null): Snapshot {
   const { counts, coveragePercent } = analysis.baseline;
   const withdrawal = withdrawalOf(analysis, withdrawnOrigin);
-  if (!withdrawal) return { pass: counts.pass, total: counts.total, coveragePercent, resiliencePercent: analysis.resilience.n1ResiliencePercent };
+  // Withheld for a partial scan, which must not read as assurance.
+  const resiliencePercent = analysis.scan.complete ? analysis.resilience.n1ResiliencePercent : null;
+  if (!withdrawal) return { pass: counts.pass, total: counts.total, coveragePercent, resiliencePercent };
   const pass = withdrawal.after.filter((r) => r.status === 'PASS').length;
   return {
     pass,
@@ -67,6 +69,8 @@ export function reassess(prev: Analysis, next: Analysis): Reassessment {
   const statuses = (a: Analysis) => new Map(a.baseline.requirements.map((r) => [r.key, r.status]));
   const prevOrigins = new Set(prev.origins.map((o) => o.originKey));
   const nextOrigins = new Set(next.origins.map((o) => o.originKey));
+  const prevKeys = new Set(statuses(prev).keys());
+  const nextKeys = new Set(statuses(next).keys());
   return {
     before: snapshotOf(prev, null),
     after: snapshotOf(next, null),
@@ -74,6 +78,9 @@ export function reassess(prev: Analysis, next: Analysis): Reassessment {
     originsAdded: missingFrom(nextOrigins, prevOrigins),
     originsRemoved: missingFrom(prevOrigins, nextOrigins),
     artifactsAdded: missingFrom(artifactsOf(next), artifactsOf(prev)),
+    requirementsAdded: missingFrom(nextKeys, prevKeys),
+    requirementsRemoved: missingFrom(prevKeys, nextKeys),
+    comparable: prev.scan.complete && next.scan.complete,
   };
 }
 
@@ -118,7 +125,7 @@ export function evidenceReassessed(ctx: EventContext, prev: Analysis, next: Anal
     after: change.after,
     detail:
       `${change.before.pass} of ${change.before.total} supported before, ${change.after.pass} of ${change.after.total} now. ${moves}.` +
-      `${added ? ` ${added} ${plural(added, 'attachment', 'attachments')} added.` : ''}${next.scan.complete ? '' : PARTIAL}`,
+      `${added ? ` ${added} ${plural(added, 'attachment', 'attachments')} added.` : ''}${next.scan.complete ? '' : PARTIAL}${prev.scan.complete ? '' : ' The earlier scan was incomplete, so the two are not directly comparable.'}`,
   });
 }
 
@@ -134,7 +141,7 @@ export function withdrawalSimulated(ctx: EventContext, analysis: Analysis, origi
     affected: transitionsFor(analysis, originKey),
     before: snapshotOf(analysis, null),
     after: snapshotOf(analysis, originKey),
-    detail: `Simulated withdrawal of ${originKey}: ${lostSupport(count, denominator)}. ${UNCHANGED}`,
+    detail: `Simulated withdrawal of ${originKey}: ${lostSupport(count, denominator)}.${analysis.scan.complete ? '' : PARTIAL} ${UNCHANGED}`,
   });
 }
 
@@ -148,7 +155,7 @@ export function baselineRestored(ctx: EventContext, analysis: Analysis, originKe
     affected: transitionsFor(analysis, originKey).map((t) => ({ key: t.key, before: t.after, after: t.before })),
     before: snapshotOf(analysis, originKey),
     after,
-    detail: `Ended the simulated withdrawal of ${originKey}. Baseline shown again: ${supported(after)}. ${UNCHANGED}`,
+    detail: `Ended the simulated withdrawal of ${originKey}. Baseline shown again: ${supported(after)}.${analysis.scan.complete ? '' : PARTIAL} ${UNCHANGED}`,
   });
 }
 

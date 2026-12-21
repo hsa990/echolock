@@ -1,5 +1,8 @@
 # ECHOLOCK Phase 0 — Go / no-go decision
 
+> Phase 0 record, 16 December 2026, kept as written. `static/validation-ui` is now `static/app`. See the
+> [README](../README.md) for the current state.
+
 **Recommended verdict: REWORK (conditional). Not GO, not PIVOT.**
 
 GO requires real Forge integration, real evidence ingestion, successful deterministic stress testing, defensible
