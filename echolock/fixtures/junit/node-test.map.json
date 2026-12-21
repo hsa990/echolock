@@ -1,0 +1,6 @@
+{
+  "_comment": "node:test names carry no Jira keys here, so tests are matched by file name.",
+  "auth.test.js": ["PAY-1"],
+  "payments.test.js": ["PAY-2"],
+  "audit.test.js": ["PAY-3"]
+}
