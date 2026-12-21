@@ -12,8 +12,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "jsx": "react-jsx",
-    "types": ["node"],
-    "noEmit": true
+    "types": ["node"]
   },
   "include": ["src", "tests", "demo/evidence-generator", "static/app/src"]
 }
