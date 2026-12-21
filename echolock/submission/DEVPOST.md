@@ -5,7 +5,7 @@
 **Category:** Apps for Software Teams
 **Bonus prizes:** none selected
 **Atlassian app:** Jira, built on Forge
-**Installation link:** [TO ADD after the production deploy and a test install]
+**Installation link:** [TO ADD after the sharing link is created and tested]
 **Video:** [TO ADD: public YouTube link]
 **App ID:** `6b4d57a0-238a-4a71-96a2-30446be0fe0e`
 
