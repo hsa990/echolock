@@ -14,7 +14,7 @@
     "bench": "vitest run tests/performance",
     "benchmark:fixtures": "node --experimental-strip-types tests/benchmark/run-benchmark.ts",
     "build": "vite build --config static/validation-ui/vite.config.ts",
-    "test:demo": "npm --prefix demo/payment-service test"
+    "test:demo": "cd demo/payment-service && node --test \"test/*.test.js\""
   },
   "devDependencies": {
     "@forge/cli": "^16.1.0",
