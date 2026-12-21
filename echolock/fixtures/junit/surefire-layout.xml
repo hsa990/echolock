@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.0" name="com.example.payments.AuthTest" time="1,234.5" tests="3" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.version" value="21"/>
+  </properties>
+  <testcase name="acceptsFreshSession" classname="com.example.payments.AuthTest" time="0.031"/>
+  <testcase name="rejectsExpiredSession" classname="com.example.payments.AuthTest" time="1,234.4">
+    <flakyFailure message="timed out" type="java.util.concurrent.TimeoutException"><![CDATA[stack trace <not markup>]]></flakyFailure>
+  </testcase>
+  <testcase name="rejectsTamperedSession" classname="com.example.payments.AuthTest" time="0.002">
+    <system-out><![CDATA[<testcase name="not a test"/>]]></system-out>
+  </testcase>
+</testsuite>

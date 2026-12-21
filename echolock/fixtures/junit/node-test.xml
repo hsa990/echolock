@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="audit: every payment decision produces an entry with a correlation ID" time="0.002335" classname="test" file="/work/payment-service/test/audit.test.js"/>
+	<testcase name="audit: the log is hash-chained and verifiable" time="0.000195" classname="test" file="/work/payment-service/test/audit.test.js"/>
+	<testcase name="audit: entries are immutable" time="0.000499" classname="test" file="/work/payment-service/test/audit.test.js"/>
+	<testcase name="auth: a fresh session validates" time="0.003186" classname="test" file="/work/payment-service/test/auth.test.js"/>
+	<testcase name="auth: an expired session is rejected" time="0.000219" classname="test" file="/work/payment-service/test/auth.test.js"/>
+	<testcase name="auth: a tampered session is rejected" time="0.000155" classname="test" file="/work/payment-service/test/auth.test.js"/>
+	<testcase name="auth: invalid user ids are refused" time="0.000281" classname="test" file="/work/payment-service/test/auth.test.js"/>
+	<testcase name="payments: a valid payment is accepted" time="0.001377" classname="test" file="/work/payment-service/test/payments.test.js"/>
+	<testcase name="payments: fractional amounts are rejected, not rounded" time="0.000170" classname="test" file="/work/payment-service/test/payments.test.js"/>
+	<testcase name="payments: zero, negative and over-limit amounts are rejected" time="0.000095" classname="test" file="/work/payment-service/test/payments.test.js"/>
+	<testcase name="payments: unsupported currency and bad references are rejected" time="0.000088" classname="test" file="/work/payment-service/test/payments.test.js"/>
+	<testcase name="payments: a missing body is rejected" time="0.000079" classname="test" file="/work/payment-service/test/payments.test.js"/>
+	<!-- tests 12 -->
+	<!-- suites 0 -->
+	<!-- pass 12 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 90.066625 -->
+</testsuites>

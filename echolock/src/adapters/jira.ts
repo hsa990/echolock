@@ -2,8 +2,9 @@
  * Read-only Jira adapter. Collects requirements and evidence attachments for one project,
  * as the current user, within request and time budgets, and reports exactly what could not be read.
  *
- * The gateway exposes only two READ operations. There is no write path by construction.
+ * The gateway exposes only READ operations. There is no write path by construction.
  */
+import { cmp } from '../engine/analyze';
 import { ISSUE_KEY_RE, LIMITS, MANIFEST_FILENAME_RE } from '../schemas/evidence-v1';
 import type { AccessReport, AttachmentInput, FetchStatus, RequirementInput, ScanInput } from '../engine/types';
 
@@ -20,6 +21,10 @@ export interface JiraGateway {
   searchJql(body: { jql: string; fields: string[]; maxResults: number; nextPageToken?: string }): Promise<JiraResponse>;
   /** GET /rest/api/3/attachment/content/{id}?redirect=false */
   attachmentContent(attachmentId: string): Promise<JiraResponse>;
+  /** GET /rest/api/3/project/{key}/version?startAt=&maxResults=50&orderBy=-sequence */
+  projectVersions(projectKey: string, startAt: number): Promise<JiraResponse>;
+  /** GET /rest/api/3/version/{id} */
+  version(id: string): Promise<JiraResponse>;
 }
 
 export interface Budget {
@@ -29,19 +34,32 @@ export interface Budget {
   maxRetries: number;
   maxPagesPerQuery: number;
   pageSize: number;
+  maxConcurrentDownloads: number;
 }
 
 export const DEFAULT_BUDGET: Budget = {
-  maxRequests: 80,
+  // Every attachment the engine will evaluate (200), 2 x 10 search pages, release checks, and some retries.
+  // Six downloads at a time leaves about 0.5 s per attachment inside the deadline.
+  maxRequests: 240,
   deadlineMs: 18_000, // resolver invocations time out at 25 s
   requestTimeoutMs: 8_000,
   maxRetries: 2,
   maxPagesPerQuery: 10,
   pageSize: 100,
+  maxConcurrentDownloads: 6,
 };
 
 export const REQUIREMENT_LABEL = 'echolock-requirement';
-const PROJECT_KEY_RE = /^[A-Z][A-Z0-9_]{0,9}$/;
+export const PROJECT_KEY_RE = /^[A-Z][A-Z0-9_]{0,9}$/;
+export const RELEASE_ID_RE = /^[1-9]\d{0,17}$/;
+
+/** The release is missing, in another project, hidden from the user, or could not be confirmed. */
+export class ReleaseNotFoundError extends Error {
+  constructor(message = 'This release does not exist in this project, or you cannot see it.') {
+    super(message);
+    this.name = 'ReleaseNotFoundError';
+  }
+}
 
 export interface CollectStats {
   requests: number;
@@ -79,6 +97,10 @@ export class Collector {
     this.started = clock.now();
   }
 
+  get maxConcurrentDownloads(): number {
+    return this.budget.maxConcurrentDownloads;
+  }
+
   private remainingMs(): number {
     return this.budget.deadlineMs - (this.clock.now() - this.started);
   }
@@ -109,6 +131,15 @@ export class Collector {
     }
   }
 
+  /** The body can also hang or break after the headers arrived. Returns null when it cannot be read in time. */
+  private async json(res: JiraResponse): Promise<any> {
+    try {
+      return await withTimeout(res.json(), Math.min(this.budget.requestTimeoutMs, this.remainingMs()));
+    } catch {
+      return null;
+    }
+  }
+
   /** Paginated JQL search with nextPageToken. Returns issues read so far and whether every page was read. */
   async search(jql: string, fields: string[], problems: AccessReport['problems'], label: string): Promise<{ issues: any[]; complete: boolean; pages: number }> {
     const issues: any[] = [];
@@ -119,9 +150,9 @@ export class Collector {
         problems.push({ kind: 'search', ref: `${label} page ${page}`, status: out.status, detail: out.detail });
         return { issues, complete: false, pages: page };
       }
-      const body: any = await out.value.json().catch(() => null);
+      const body: any = await this.json(out.value);
       if (!body || !Array.isArray(body.issues)) {
-        problems.push({ kind: 'search', ref: `${label} page ${page}`, status: 'server_error', detail: 'unexpected response shape' });
+        problems.push({ kind: 'search', ref: `${label} page ${page}`, status: 'server_error', detail: 'unreadable or unexpected response' });
         return { issues, complete: false, pages: page };
       }
       issues.push(...body.issues);
@@ -132,10 +163,48 @@ export class Collector {
     return { issues, complete: false, pages: this.budget.maxPagesPerQuery };
   }
 
+  /** Paginated project versions in Jira's order. `complete` is true only when Jira confirmed the last page. */
+  async versions(projectKey: string): Promise<{ versions: any[]; complete: boolean }> {
+    const versions: any[] = [];
+    for (let page = 1; page <= this.budget.maxPagesPerQuery; page++) {
+      const out = await this.call(() => this.gateway.projectVersions(projectKey, versions.length));
+      if (!out.ok) return { versions, complete: false };
+      const body: any = await this.json(out.value);
+      if (!body || !Array.isArray(body.values)) return { versions, complete: false };
+      versions.push(...body.values);
+      if (body.isLast === true || (Number.isFinite(body.total) && versions.length >= body.total)) return { versions, complete: true };
+      if (body.values.length === 0) return { versions, complete: false };
+    }
+    return { versions, complete: false };
+  }
+
+  /** Confirms that a version belongs to the context project. Throws ReleaseNotFoundError otherwise. */
+  async release(projectKey: string, projectId: string | null, releaseId: string): Promise<{ id: string; name: string }> {
+    const out = await this.call(() => this.gateway.version(releaseId));
+    if (!out.ok) {
+      if (out.status === 'unauthorized' || out.status === 'forbidden' || out.status === 'not_found') throw new ReleaseNotFoundError();
+      throw new ReleaseNotFoundError(`Jira could not confirm this release (${out.detail}). Try again.`);
+    }
+    const v: any = await this.json(out.value);
+    if (String(v?.id) !== releaseId || typeof v.name !== 'string') throw new ReleaseNotFoundError();
+    const inProject =
+      projectId !== null && v.projectId !== undefined
+        ? String(v.projectId) === projectId
+        : (await this.versions(projectKey)).versions.some((x) => String(x?.id) === releaseId);
+    if (!inProject) throw new ReleaseNotFoundError();
+    return { id: releaseId, name: v.name.slice(0, 255) };
+  }
+
   async download(attachmentId: string): Promise<Outcome<Uint8Array>> {
     const out = await this.call(() => this.gateway.attachmentContent(attachmentId));
     if (!out.ok) return out;
-    const buf = new Uint8Array(await out.value.arrayBuffer());
+    let buf: Uint8Array;
+    try {
+      buf = new Uint8Array(await withTimeout(out.value.arrayBuffer(), Math.min(this.budget.requestTimeoutMs, this.remainingMs())));
+    } catch (e) {
+      if (e instanceof TimeoutError) return { ok: false, status: 'timeout', detail: 'download timed out' };
+      return { ok: false, status: 'server_error', detail: 'download failed' };
+    }
     if (buf.byteLength > LIMITS.maxManifestBytes) return { ok: false, status: 'too_large', detail: 'body exceeded manifest limit' };
     return { ok: true, value: buf };
   }
@@ -148,22 +217,49 @@ export class Collector {
 
 export async function collectProjectScan(
   gateway: JiraGateway,
-  opts: { projectKey: string; targetRevision: string | null; evaluatedAt: string; budget?: Budget; clock?: Clock },
-): Promise<{ input: ScanInput; stats: CollectStats }> {
+  opts: {
+    projectKey: string;
+    /** From the Forge context. When null, membership of a release is checked against the project's version list. */
+    projectId?: string | null;
+    /** Limits both queries to one Jira version of the project. */
+    releaseId?: string | null;
+    targetRevision: string | null;
+    evaluatedAt: string;
+    budget?: Budget;
+    clock?: Clock;
+  },
+): Promise<{ input: ScanInput; release: { id: string; name: string } | null; stats: CollectStats }> {
   if (!PROJECT_KEY_RE.test(opts.projectKey)) throw new Error('invalid project key');
+  const releaseId = opts.releaseId ?? null;
+  if (releaseId !== null && !RELEASE_ID_RE.test(releaseId)) throw new Error('invalid release id');
   const c = new Collector(gateway, opts.budget ?? DEFAULT_BUDGET, opts.clock ?? realClock);
   const problems: AccessReport['problems'] = [];
+  const release = releaseId === null ? null : await c.release(opts.projectKey, opts.projectId ?? null, releaseId);
+
+  // Only a validated key and validated digits ever reach JQL; the release name never does.
+  const where = `project = "${opts.projectKey}"${release ? ` AND fixVersion = ${release.id}` : ''}`;
+  const versionField = release ? ['fixVersions'] : [];
+  // JQL may resolve a number to a version NAMED with those digits. Keep only work items that carry the id,
+  // and call the scan incomplete if there were others, because the right ones may be missing.
+  const inRelease = (issues: any[], label: string): any[] => {
+    if (!release) return issues;
+    const kept = issues.filter((i) => Array.isArray(i?.fields?.fixVersions) && i.fields.fixVersions.some((v: any) => String(v?.id) === release.id));
+    if (kept.length < issues.length) {
+      problems.push({ kind: 'search', ref: label, status: 'server_error', detail: `Jira returned ${issues.length - kept.length} work item(s) that are not in the selected release` });
+    }
+    return kept;
+  };
 
   const reqSearch = await c.search(
-    `project = "${opts.projectKey}" AND labels = "${REQUIREMENT_LABEL}" ORDER BY key ASC`,
-    ['summary', 'status'],
+    `${where} AND labels = "${REQUIREMENT_LABEL}" ORDER BY key ASC`,
+    ['summary', 'status', ...versionField],
     problems,
     'requirements',
   );
   c.stats.requirementPages = reqSearch.pages;
   const requirements: RequirementInput[] = [];
   const seen = new Set<string>();
-  for (const issue of reqSearch.issues) {
+  for (const issue of inRelease(reqSearch.issues, 'requirements')) {
     const key = typeof issue?.key === 'string' ? issue.key : '';
     if (!ISSUE_KEY_RE.test(key) || seen.has(key)) continue;
     seen.add(key);
@@ -175,43 +271,70 @@ export async function collectProjectScan(
     });
   }
 
-  const evSearch = await c.search(`project = "${opts.projectKey}" AND attachments IS NOT EMPTY ORDER BY key ASC`, ['attachment'], problems, 'evidence');
+  const evSearch = await c.search(`${where} AND attachments IS NOT EMPTY ORDER BY key ASC`, ['attachment', ...versionField], problems, 'evidence');
   c.stats.evidencePages = evSearch.pages;
-  const attachments: AttachmentInput[] = [];
-  for (const issue of evSearch.issues) {
+  const found = new Map<string, Omit<AttachmentInput, 'fetchStatus' | 'bytes'>>();
+  for (const issue of inRelease(evSearch.issues, 'evidence')) {
     const issueKey = typeof issue?.key === 'string' && ISSUE_KEY_RE.test(issue.key) ? issue.key : null;
     if (!issueKey) continue;
-    const list = Array.isArray(issue.fields?.attachment) ? issue.fields.attachment : [];
-    for (const a of list) {
+    if (!Array.isArray(issue.fields?.attachment)) {
+      // The query matched this item because it has attachments, so evidence (or a failure) may be hidden here.
+      problems.push({ kind: 'issue', ref: issueKey, status: 'server_error', detail: 'Jira did not return the attachment list' });
+      continue;
+    }
+    for (const a of issue.fields.attachment) {
       const id = String(a?.id ?? '');
       const filename = typeof a?.filename === 'string' ? a.filename.slice(0, 255) : '';
       if (!/^\d{1,18}$/.test(id) || !MANIFEST_FILENAME_RE.test(filename)) continue;
-      const size = Number.isFinite(a?.size) ? Number(a.size) : 0;
-      if (size > LIMITS.maxManifestBytes) {
-        attachments.push({ issueKey, attachmentId: id, filename, size, fetchStatus: 'too_large' });
-        continue;
-      }
-      const got = await c.download(id);
-      if (got.ok) attachments.push({ issueKey, attachmentId: id, filename, size, fetchStatus: 'ok', bytes: got.value });
-      else {
-        attachments.push({ issueKey, attachmentId: id, filename, size, fetchStatus: got.status });
-        if (got.status !== 'too_large') problems.push({ kind: 'attachment', ref: `${issueKey}/${id}`, status: got.status, detail: got.detail });
-      }
+      found.set(`${issueKey}/${id}`, { issueKey, attachmentId: id, filename, size: Number.isFinite(a?.size) ? Number(a.size) : 0 });
     }
   }
+  // Same order and cut-off as the engine, so requests are spent only on attachments it will evaluate.
+  const ordered = [...found].sort(([a], [b]) => cmp(a, b));
+  const results = await mapBounded(ordered, c.maxConcurrentDownloads, async ([, a], i): Promise<Outcome<Uint8Array>> => {
+    if (a.size > LIMITS.maxManifestBytes) return { ok: false, status: 'too_large', detail: 'declared size exceeds manifest limit' };
+    if (i >= LIMITS.maxAttachmentsPerScan) return { ok: false, status: 'budget_exhausted', detail: `beyond the limit of ${LIMITS.maxAttachmentsPerScan} attachments` };
+    return c.download(a.attachmentId);
+  });
+  const attachments: AttachmentInput[] = ordered.map(([ref, a], i) => {
+    const got = results[i]!;
+    if (got.ok) return { ...a, fetchStatus: 'ok', bytes: got.value };
+    if (got.status !== 'too_large') problems.push({ kind: 'attachment', ref, status: got.status, detail: got.detail });
+    return { ...a, fetchStatus: got.status };
+  });
 
   const complete = reqSearch.complete && evSearch.complete && problems.length === 0;
   return {
     input: {
-      scope: { kind: 'project', key: opts.projectKey },
+      scope: release ? { kind: 'version', key: opts.projectKey, label: release.name } : { kind: 'project', key: opts.projectKey },
       targetRevision: opts.targetRevision,
       requirements,
       attachments,
       access: { complete, problems },
       evaluatedAt: opts.evaluatedAt,
     },
+    release,
     stats: c.finish(),
   };
+}
+
+/** Runs fn over items with at most `limit` in flight. Results keep item order; the first throw stops new work. */
+async function mapBounded<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      try {
+        out[i] = await fn(items[i]!, i);
+      } catch (e) {
+        next = items.length;
+        throw e;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
 }
 
 class TimeoutError extends Error {}
