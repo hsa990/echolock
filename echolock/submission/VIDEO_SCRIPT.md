@@ -1,0 +1,24 @@
+# Demo video script (target 4:30, hard limit under 5:00)
+
+Record the **installed app in Jira**, not the local preview. Public on YouTube. No music you do not own. Put the
+experiment in the first three minutes. Speak the lines in the right column; do what is on the left.
+
+| Time | On screen | Say |
+|---|---|---|
+| 0:00 | Jira release "Payments 2.4", all work items Done | "Every requirement in this release is verified. Would you ship it? Let me show you what that proof is standing on." |
+| 0:20 | Open ECHOLOCK, choose Payments 2.4, Analyze | "ECHOLOCK runs inside Jira. It reads the release, its requirements and the test evidence attached to them, with my own permissions." |
+| 0:40 | Readout: Coverage 100%, Resilience 0% | "Coverage says one hundred percent. Resilience says zero. Three requirements, twelve passing tests, and one execution behind all of them." |
+| 1:00 | Click the execution; the graph highlights | "This is the evidence graph. On the left, the run. In the middle, its results. On the right, what we promised to verify." |
+| 1:15 | Click Withdraw | "Suppose that run can't be trusted: wrong environment, bad runner, stale cache. I withdraw it. This is a simulation. Jira does not change." |
+| 1:30 | Before and after table | "All three requirements lose support, and each one says why. Now restore." |
+| 1:50 | Jira: attach `run-all-2.echolock.json` to the evidence item | "The fix isn't a new checklist. It's a second, separate run. I attach its evidence to the same release." |
+| 2:15 | Reassess; "resilience 0% → 100%" | "Same coverage. Now either run can be lost and every requirement still stands." |
+| 2:40 | Compare releases: 2.4-style beside 2.6 | "Two releases that look the same on a dashboard, and are not the same risk." |
+| 3:05 | Payments 2.7-rc: one FAIL; withdraw its execution | "It can't be gamed by removing bad news. This release has a failing test. Withdraw the run that recorded it, and the failure stays." |
+| 3:30 | Findings tab | "Each finding names the requirement, the tests and the next step. No AI scores anything. The same input always gives the same answer." |
+| 3:50 | Evidence tab, then Setup tab | "It shows what it read and what it couldn't. If something is missing, it withholds the number instead of guessing. Teams bring their own results from JUnit." |
+| 4:10 | README architecture diagram | "One read-only permission. No storage, no external calls. Everything runs on Forge." |
+| 4:20 | Back to the readout | "It doesn't prove software is safe. It shows how much of your proof you can afford to lose. ECHOLOCK. Stress-test your proof before you ship." |
+
+Before recording: use a clean browser profile, 125% zoom, English Jira, no personal data visible. Attach only the first
+run to Payments 2.4 so that the 0% → 100% change happens live. Check the figures against the screen, not this script.

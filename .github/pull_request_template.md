@@ -1,7 +1,6 @@
 ## What and why
 
-## Owner check
-- [ ] Touches only my own paths (see AGENTS.md), **or** the other owner agreed in this PR or the linked issue
+## Policy
 - [ ] Policy-semantics change? Expectations were committed first and failed against the old engine
 
 ## Verification (say what actually ran)
