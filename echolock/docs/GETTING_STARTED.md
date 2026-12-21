@@ -9,7 +9,8 @@ You need a Jira Cloud site where you can install apps, and a software project. N
 
 1. Open the installation link: **[TO ADD: link from the Forge distribution page]**
 2. Choose your Jira site and approve the one permission, `read:jira-work`.
-3. Open a project in Jira and choose **ECHOLOCK** in the project navigation. Allow access if Jira asks.
+3. Open a project in Jira (newer sites call it a **space**). Choose **ECHOLOCK** in the tabs at the top. If you do not see
+   it, open **More**. Allow access if Jira asks.
 
 ## 2. Try the sample (one minute)
 

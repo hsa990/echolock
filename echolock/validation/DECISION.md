@@ -2,6 +2,7 @@
 
 > Phase 0 record, 16 December 2026, kept as written. `static/validation-ui` is now `static/app`. See the
 > [README](../README.md) for the current state.
+> Items marked BLOCKED here for lack of a login or site were later tried: see [LIVE_VALIDATION.md](LIVE_VALIDATION.md).
 
 **Recommended verdict: REWORK (conditional). Not GO, not PIVOT.**
 
