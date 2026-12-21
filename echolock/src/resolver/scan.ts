@@ -1,72 +1,74 @@
 /**
  * Resolver logic, independent of Forge so it can be tested.
  * Tenant, user and project come ONLY from the Forge invocation context.
- * The client may send only a target revision.
+ * The client may send only a target revision and a release id, and the id is checked against the context project.
  */
 import { z } from 'zod';
-import { analyze, EngineInputError } from '../engine';
-import type { Analysis, Hasher } from '../engine/types';
-import { collectProjectScan, type Budget, type Clock, type CollectStats, type JiraGateway } from '../adapters/jira';
+import { analyze } from '../engine';
+import type { Hasher, ScanInput } from '../engine/types';
+import type { ScanResponse, ScanView } from '../contracts';
+import { collectProjectScan, RELEASE_ID_RE, type Budget, type Clock, type JiraGateway } from '../adapters/jira';
+import { defineHandler, Refusal, requireProject, type ForgeLikeContext, type ResolverRequest } from './common';
+
+export type { ScanResponse } from '../contracts';
+export type { ForgeLikeContext } from './common';
 
 export const ScanPayload = z
-  .object({ targetRevision: z.string().regex(/^[0-9a-f]{40}$/).nullable() })
+  .object({
+    targetRevision: z.string().regex(/^[0-9a-f]{40}$/).nullable(),
+    releaseId: z.string().regex(RELEASE_ID_RE).nullish(),
+  })
   .strict();
 
-export interface ForgeLikeContext {
-  accountId?: string;
-  cloudId?: string;
-  extension?: { project?: { key?: string }; type?: string };
-}
+/** Forge drops an invoke response over 5 MB, which the user would see as an unexplained failure. */
+const MAX_RESPONSE_BYTES = 5_000_000;
 
-export type ScanResponse =
-  | { ok: true; analysis: Analysis; stats: CollectStats & { engineMs: number } }
-  | { ok: false; error: { code: string; message: string; fieldErrors?: Record<string, string>; requestId: string } };
-
-export interface ScanDeps {
+export interface GatewayDeps {
   /** Must return a gateway acting AS THE CURRENT USER. Created per invocation: no shared state. */
   gatewayFor(context: ForgeLikeContext): JiraGateway;
-  hasher: Hasher;
-  now(): Date;
   requestId(): string;
   budget?: Budget;
   clock?: Clock;
 }
+export interface ScanDeps extends GatewayDeps {
+  hasher: Hasher;
+  now(): Date;
+}
 
-export function createScanHandler(deps: ScanDeps) {
-  return async function scan(req: { payload: unknown; context: ForgeLikeContext }): Promise<ScanResponse> {
-    const requestId = deps.requestId();
-    const fail = (code: string, message: string, fieldErrors?: Record<string, string>): ScanResponse => ({
-      ok: false,
-      error: { code, message, ...(fieldErrors ? { fieldErrors } : {}), requestId },
-    });
-
-    const parsed = ScanPayload.safeParse(req.payload ?? {});
-    if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const i of parsed.error.issues) fieldErrors[i.path.join('.') || '(root)'] = i.code === 'unrecognized_keys' ? 'not accepted from the client' : i.message;
-      return fail('INVALID_PAYLOAD', 'Only targetRevision (a full 40-hex git SHA or null) is accepted.', fieldErrors);
-    }
-    const projectKey = req.context?.extension?.project?.key;
-    if (!req.context?.accountId) return fail('NO_USER_CONTEXT', 'ECHOLOCK needs a signed-in Jira user.');
-    if (typeof projectKey !== 'string' || !/^[A-Z][A-Z0-9_]{0,9}$/.test(projectKey)) {
-      return fail('NO_PROJECT_CONTEXT', 'Open ECHOLOCK from a Jira project page.');
-    }
-
-    const evaluatedAt = deps.now().toISOString();
-    const { input, stats } = await collectProjectScan(deps.gatewayFor(req.context), {
-      projectKey,
-      targetRevision: parsed.data.targetRevision,
-      evaluatedAt,
-      ...(deps.budget ? { budget: deps.budget } : {}),
-      ...(deps.clock ? { clock: deps.clock } : {}),
-    });
-    const t0 = performance.now();
-    try {
-      const analysis = analyze(input, deps.hasher);
-      return { ok: true, analysis, stats: { ...stats, engineMs: Math.round((performance.now() - t0) * 10) / 10 } };
-    } catch (e) {
-      if (e instanceof EngineInputError) return fail(e.code, e.message);
-      throw e;
-    }
+function viewOf(input: ScanInput, release: ScanView['release']): ScanView {
+  return {
+    release,
+    requirements: Object.fromEntries(input.requirements.map((r) => [r.key, { summary: r.summary ?? '', statusCategory: r.jiraStatusCategory ?? null }])),
+    artifacts: Object.fromEntries(
+      input.attachments.map(({ issueKey, attachmentId, filename, size, fetchStatus }) => [`${issueKey}/${attachmentId}`, { issueKey, filename, size, fetchStatus }]),
+    ),
   };
+}
+
+export function createScanHandler(deps: ScanDeps): (req: ResolverRequest) => Promise<ScanResponse> {
+  return defineHandler(
+    deps,
+    ScanPayload,
+    'Only targetRevision (a full 40-hex git SHA or null) and releaseId (a Jira version id or null) are accepted.',
+    async ({ targetRevision, releaseId }, context): Promise<ScanResponse> => {
+      const project = requireProject(context);
+      const { input, release, stats } = await collectProjectScan(deps.gatewayFor(context), {
+        projectKey: project.key,
+        projectId: project.id,
+        releaseId: releaseId ?? null,
+        targetRevision,
+        evaluatedAt: deps.now().toISOString(),
+        budget: deps.budget,
+        clock: deps.clock,
+      });
+      const t0 = performance.now();
+      const analysis = analyze(input, deps.hasher);
+      const engineMs = Math.round((performance.now() - t0) * 10) / 10;
+      const response: ScanResponse = { ok: true, mode: 'live', analysis, view: viewOf(input, release), stats: { ...stats, engineMs } };
+      if (new TextEncoder().encode(JSON.stringify(response)).byteLength > MAX_RESPONSE_BYTES) {
+        throw new Refusal('RESULT_TOO_LARGE', 'The result for this scope is too large for Jira to return. Choose a release with less evidence.');
+      }
+      return response;
+    },
+  );
 }
