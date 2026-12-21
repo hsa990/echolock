@@ -25,7 +25,7 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 | Tests | 502 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
 | Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
 | Live Forge validation | Installed on one Jira Cloud site (**development**, 2.7.0). All 12 live checks passed on 22 Dec 2026: `echolock/validation/LIVE_VALIDATION.md`, which also lists what was not covered |
-| Production | Not deployed. No sharing link yet |
+| Production | Deployed on 22 Dec 2026 from commit `86acfe2` as production version 2.0.0 (the same code as development 2.7.0). Not installed on any site or tested there. No sharing link yet |
 | Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |
 
 ## Repository layout

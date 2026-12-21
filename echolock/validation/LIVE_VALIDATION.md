@@ -84,7 +84,8 @@ reproduce the failure reliably and did not find the cause.
 | A second user with fewer permissions | NOT RUN live. Covered against a fake Jira only |
 | A second site, and isolation between two live sites | NOT RUN |
 | First-time consent prompt for a new user | NOT RUN |
-| Installation from a sharing link | BLOCKED: needs the production deployment and the link |
+| The production version (2.0.0, the same code as development 2.7.0) | NOT RUN: deployed, but not installed on any site |
+| Installation from a sharing link | BLOCKED: needs the link |
 | Real 403, 429 and timeout responses from Jira | NOT RUN live. Covered against a fake Jira only |
 | A live scan with more than one page of results | NOT RUN |
 | Dark theme inside Jira | NOT RUN |
