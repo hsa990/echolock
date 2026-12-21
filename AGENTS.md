@@ -24,7 +24,7 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 | Policy | `fail-dominant/v2`, specified in `echolock/validation/TEST_PLAN.md` §2 |
 | Tests | 491 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
 | Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
-| Live Forge validation | **BLOCKED** until `npx forge login`. Not deployed, not installed, never run against real Jira |
+| Live Forge validation | Registered, `forge lint` clean and deployed to **development** on 22 Dec 2026. Not yet installed, never run against real Jira |
 | Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |
 
 ## Repository layout
