@@ -72,8 +72,10 @@ flowchart LR
 3. Evidence is usable only if it passed, at the target revision, with a recorded producer and execution id.
 4. The engine evaluates every requirement, then evaluates again with each execution withdrawn.
 
-A recorded failure keeps a requirement at FAIL, and withdrawing an execution can never hide it. If part of the scan
-could not be read, resilience is withheld and shown as N/A.
+A recorded failure at the target revision keeps its requirement from passing, even if other tests pass, and withdrawing
+an execution can never hide it. If Jira refuses or fails to return something, or a scan limit is reached, resilience is
+withheld and shown as N/A. A file that is malformed or over 512 KB is rejected, listed and not counted; the figure is still
+shown, beside the number of rejected files.
 
 ## Tests
 

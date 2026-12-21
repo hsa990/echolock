@@ -1,6 +1,6 @@
 # Screenshots
 
-Taken on 22 December 2026 from the installed development app in a real Jira Cloud site. Nothing is mocked or edited. The
+Taken on 22 December 2026 from the installed development app in a real Jira Cloud site. Nothing is mocked or edited. 01 to 07 show version 2.7.0. The
 project is a controlled test environment that we filled with demo data; it holds no customer data. "Dev" beside the app
 name is Jira's label for a development install.
 

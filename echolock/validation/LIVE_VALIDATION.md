@@ -1,10 +1,10 @@
 # Live validation in Jira Cloud
 
-22 December 2026. Development environment, app versions 2.0 to 2.5, one Jira Cloud site, one user (a site
+22 December 2026. Development environment, app versions 2.0 to 2.7, one Jira Cloud site, one user (a site
 administrator). The site is a controlled test environment with evidence from real runs of the demo payment service. The checks were
 made in a browser against the installed app. They were not automated.
 
-Status words: **PASS** ran and met the criterion. **NOT RUN** was not tried. **BLOCKED** could not be tried here.
+Status words: **PASS** ran and met the criterion. **NOT RUN** was not tried. **BLOCKED** could not be tried here. **NOT CONFIRMED** was tried, but the result does not settle it.
 
 ## The 12 acceptance checks
 
@@ -30,8 +30,10 @@ Status words: **PASS** ran and met the criterion. **NOT RUN** was not tried. **B
 | Payments 2.6 | 100% | 100% |
 | Payments 2.7-rc (one failing test) | 66.7% | 0% |
 
-Checks 1 to 12 ran on versions 2.0 to 2.3. On version 2.5 we repeated analyze, withdraw and restore on Payments 2.4, and
-confirmed that its four work items had not changed.
+Checks 1 to 12 ran on versions 2.0 to 2.3. They were not all repeated on 2.7.0, the current version. On 2.7.0 we repeated
+analyze, withdraw and restore on Payments 2.4 and confirmed that all 20 work items in the project were unchanged. We also
+repeated the results for Payments 2.5, 2.6 and 2.7-rc, the comparison of 2.4 with 2.6, Findings, Setup, and a reassessment
+after new evidence was attached.
 
 ## Other live checks
 
@@ -44,6 +46,9 @@ confirmed that its four work items had not changed.
 | Compare releases, Findings, Evidence, Activity and Setup with live data | PASS |
 | Sample data clearly labelled and separate from Jira data | PASS |
 | Whole-project scope on a project with about 31,000 work items and no ECHOLOCK labels | PASS: 2 Jira requests, 705 ms collecting |
+| Two different runs attached to one work item under the same file name | PASS on 2.7.0: 2 executions, 100% resilience |
+| A renamed copy such as `payments.echolock (3f2c…).json` that holds a failing test | PASS on 2.7.0: it was read, and its requirement went from PASS to UNKNOWN |
+| **Refresh releases** picks up a changed release description | PASS on 2.7.0 |
 | Small release scan under 15 s | PASS: 5 Jira requests, 927 ms collecting |
 
 ## Defects found live and fixed
@@ -56,6 +61,18 @@ confirmed that its four work items had not changed.
 | PAY-10 was listed before PAY-9 | Natural order for work item keys |
 | Analyze from the Setup tab gave no visible result | Analyze now opens the Stress lab |
 | A plain font showed on the first load after a deploy | Fonts are preloaded |
+| A release created while the page was open did not appear in the list | **Refresh releases** button added |
+
+## Defects found by a review of the code and documents, and fixed
+
+| Defect | Fix |
+|---|---|
+| **Most serious:** an evidence file renamed on upload, for example `name.echolock (1).json`, was skipped while the scan said "Complete". A failing test in it could have been missed | Renamed copies are now read |
+| A network failure between Forge and Jira stopped the whole scan | It is retried within the limit, then reported for that item. Tested against a fake Jira only |
+| Findings named evidence files by internal id | They show the file name |
+| Setup did not say which commit the sample files belong to | Step 1 shows it |
+| Files prepared in Setup were lost when changing tabs | They are kept |
+| Known vulnerabilities in the schema library | Upgraded to a fixed version |
 
 One click on "Try it with sample data" did nothing right after a deployment. Four of five clicks on a fresh page worked. We could not
 reproduce the failure reliably and did not find the cause.
@@ -73,3 +90,4 @@ reproduce the failure reliably and did not find the cause.
 | Dark theme inside Jira | NOT RUN |
 | Opening a work item link from the app | BLOCKED: the test browser does not allow pop-ups |
 | The Download and Copy buttons in Setup | NOT RUN |
+| The release list refreshing by itself when the user returns to the browser tab | NOT CONFIRMED: the test browser does not report tab changes to the page. The **Refresh releases** button was tested |
