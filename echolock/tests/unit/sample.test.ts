@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { nodeHasher } from '../../src/adapters/node-hasher';
-import { SAMPLE_IDS, SAMPLES, type SampleId } from '../../src/contracts';
+import { SAMPLE_IDS, SAMPLE_REVISION, SAMPLES, type SampleId } from '../../src/contracts';
 import { analyze } from '../../src/engine';
 import { buildKit, runSample, sampleFiles } from '../../src/sample';
 import { EvidenceManifestV1 } from '../../src/schemas/evidence-v1';
@@ -37,6 +37,7 @@ describe.each(SAMPLE_IDS)('sample %s', (id) => {
   it.each([[['ABC-7', 'ABC-8', 'X_1-900']], [['PAY-2', 'PAY-3', 'PAY-1']]])('kit for %j stays valid and gives the same resilience', (keys) => {
     const kit = buildKit(id, keys);
     expect(kit.targetRevision).toBe(meta.targetRevision);
+    expect(kit.targetRevision).toBe(SAMPLE_REVISION);
     const originals = sampleFiles(id);
     kit.files.forEach((f, i) => {
       const before = EvidenceManifestV1.parse(JSON.parse(originals[i]!.content));

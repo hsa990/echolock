@@ -1,4 +1,5 @@
 /** Deterministic next steps derived from engine findings and units. Nothing here changes or predicts a status. */
+import type { ScanView } from '../contracts';
 import { cmp } from '../engine/analyze';
 import type { Analysis, EvidenceUnit, FetchStatus, Finding, FindingCode, UnitState } from '../engine/types';
 import { cmpKey, uniqKeys, uniqSorted } from './topology';
@@ -33,6 +34,14 @@ export function quoteTests(testIds: readonly string[]): string {
       return `"${line.length > NAME_CAP ? `${line.slice(0, NAME_CAP)}...` : line}"`;
     }),
   );
+}
+/** Shows "run.echolock.json on PAY-4" where the engine writes the attachment ref "PAY-4/10001". Display only. */
+export function nameFiles(text: string, artifacts: ScanView['artifacts']): string {
+  return text.replace(/\b[A-Z][A-Z0-9_]{0,9}-\d{1,9}\/\d{1,18}\b/g, (ref) => {
+    if (!Object.hasOwn(artifacts, ref)) return ref;
+    const f = artifacts[ref]!;
+    return `${f.filename.replace(/\s+/g, ' ')} on ${f.issueKey}`;
+  });
 }
 export const shortRevision = (rev: string | null): string => (rev ? rev.slice(0, 12) : 'the target revision');
 const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
@@ -120,7 +129,7 @@ function staleEvidence(ctx: Context): Recommendation[] {
         tests,
         title: `Generate evidence for ${listNames(requirements)} at ${rev}`,
         why: `The recorded results for ${quoteTests(tests)} are for another revision, so they do not count for ${rev}.${blocking ? supportNote(ctx, requirements) : ` Other evidence supports ${listNames(requirements)} now.`}`,
-        action: `Run ${quoteTests(tests)} at ${rev} and attach the new manifest.`,
+        action: `Run ${quoteTests(tests)} at ${rev} and attach the new evidence file.`,
         limitation: 'Only a passing result at the target revision adds support. Results from another revision are never carried over.',
       },
     ];
@@ -144,7 +153,7 @@ function skippedTests(ctx: Context): Recommendation[] {
       tests,
       title: `Run the skipped ${plural(tests.length, 'test', 'tests')} for ${listNames(requirements)}`,
       why: `${quoteTests(tests)} ${plural(tests.length, 'was', 'were')} skipped. A skipped test gives no support.`,
-      action: `Enable ${quoteTests(tests)}, run at ${shortRevision(ctx.analysis.targetRevision)} and attach the new manifest.`,
+      action: `Enable ${quoteTests(tests)}, run at ${shortRevision(ctx.analysis.targetRevision)} and attach the new evidence file.`,
       limitation: 'ECHOLOCK does not know why a test was skipped.',
     },
   ];
@@ -174,7 +183,7 @@ function concentration(ctx: Context): Recommendation[] {
       tests,
       title: `Add separately generated evidence for ${listNames(lost)}`,
       why: `If ${origins.length > 1 ? 'any one of ' : ''}${listNames(origins)} is withdrawn, ${lostSupport(blast.count, blast.denominator)}.`,
-      action: `Run ${quoteTests(tests)} at ${rev} in a separate execution and attach that manifest. Then check whether the executions share a test suite, pipeline, environment or credentials.`,
+      action: `Run ${quoteTests(tests)} at ${rev} in a separate execution and attach that evidence file. Then check whether the executions share a test suite, pipeline, environment or credentials.`,
       limitation: 'ECHOLOCK compares recorded executions only. Separate executions can still share a common cause of failure.',
     };
   });
@@ -193,7 +202,7 @@ function missingProvenance(ctx: Context): Recommendation[] {
       tests: g.tests,
       title: `Record where the evidence for ${listNames(g.requirements)} came from`,
       why: `${listNames(g.sources)} ${plural(g.sources.length, 'does', 'do')} not identify the execution that produced ${quoteTests(g.tests)}, so the results stay uncertain.${supportNote(ctx, g.requirements)}${failureNote(g.units)}`,
-      action: `Generate a new manifest from the actual run with its producer namespace, execution ID and declared provenance status. Use it to replace ${listNames(g.sources)}.`,
+      action: `Generate a new evidence file from the actual run with its producer namespace, execution ID and declared provenance status. Use it to replace ${listNames(g.sources)}.`,
       limitation: 'Recorded provenance is declared by the producer. ECHOLOCK does not verify it.',
     },
   ];
@@ -214,7 +223,7 @@ function provenanceConflicts(ctx: Context): Recommendation[] {
       tests: g.tests,
       title: `Resolve the conflicting origin of ${listNames(refs)}`,
       why: `${listNames(origins)} claim the same source artifact. The evidence counts once and is lost if any one of them is withdrawn.`,
-      action: `Find out which execution produced the source artifact, then replace the incorrect manifest among ${listNames(refs)}.`,
+      action: `Find out which execution produced the source artifact, then replace the incorrect evidence file among ${listNames(refs)}.`,
       limitation: 'ECHOLOCK cannot tell which claim is correct, because provenance is declared and not verified.',
     };
   });
@@ -258,7 +267,7 @@ function contradictoryMetadata(ctx: Context): Recommendation[] {
       tests: g.tests,
       title: `Correct the contradictory metadata in ${listNames(g.sources)}`,
       why: `${detail} None of its results count as support.${supportNote(ctx, g.requirements)}${failureNote(g.units)}`,
-      action: `Check the clock and settings of the tool that wrote ${listNames(g.sources)}, then replace ${plural(g.sources.length, 'it with a newly generated manifest', 'them with newly generated manifests')}.`,
+      action: `Check the clock and settings of the tool that wrote ${listNames(g.sources)}, then replace ${plural(g.sources.length, 'it with a newly generated evidence file', 'them with newly generated evidence files')}.`,
       limitation: 'ECHOLOCK detects the contradiction and cannot tell which value is correct.',
     },
   ];
@@ -281,8 +290,8 @@ function missingEvidence(ctx: Context): Recommendation[] {
       why: complete
         ? `${listNames(requirements)} ${has} no recorded test result in scope.`
         : `${listNames(requirements)} ${has} no recorded test result in the data that could be read. The scan was incomplete, so evidence may exist elsewhere.`,
-      action: `${complete ? 'Map' : 'Complete the scan first. If evidence is still missing, map'} at least one test to each requirement, run it at ${shortRevision(ctx.analysis.targetRevision)} and attach the manifest.`,
-      limitation: 'ECHOLOCK reads echolock.evidence/v1 manifests only. Tests recorded elsewhere are not visible to it.',
+      action: `${complete ? 'Map' : 'Complete the scan first. If evidence is still missing, map'} at least one test to each requirement, run it at ${shortRevision(ctx.analysis.targetRevision)} and attach the evidence file.`,
+      limitation: 'ECHOLOCK reads echolock.evidence/v1 evidence files only. Tests recorded elsewhere are not visible to it.',
     },
   ];
 }
@@ -308,7 +317,7 @@ function uncheckedRevision(ctx: Context): Recommendation[] {
       ...base,
       title: `Record the tested revision for ${listNames(g.requirements)}`,
       why: `${listNames(g.sources)} ${plural(g.sources.length, 'does', 'do')} not state which revision was tested, so the results cannot be matched to ${shortRevision(target)}.${supportNote(ctx, g.requirements)}${failureNote(g.units)}`,
-      action: `Generate a new manifest from the actual run with the full git SHA it tested, and use it to replace ${listNames(g.sources)}. If the revision is not known, rerun ${quoteTests(g.tests)} at ${shortRevision(target)}.`,
+      action: `Generate a new evidence file from the actual run with the full git SHA it tested, and use it to replace ${listNames(g.sources)}. If the revision is not known, rerun ${quoteTests(g.tests)} at ${shortRevision(target)}.`,
       limitation: 'The revision is declared by the producer. ECHOLOCK does not verify it against the repository.',
     },
   ];
@@ -358,10 +367,10 @@ function invalidManifests(ctx: Context): Recommendation[] {
       requirements: [],
       originKey: null,
       tests: [],
-      title: `Replace ${plural(refs.length, 'the rejected manifest', `${refs.length} rejected manifests`)}`,
-      why: one ? findings[0]!.message : `${listNames(refs)} did not match the manifest format or size limit, so nothing in ${plural(refs.length, 'it', 'them')} was evaluated.`,
-      action: `Generate ${plural(refs.length, 'a new manifest', 'new manifests')} in the echolock.evidence/v1 format to replace ${listNames(refs)}.`,
-      limitation: 'ECHOLOCK cannot tell which requirements a rejected manifest was meant to cover.',
+      title: `Replace ${plural(refs.length, 'the rejected evidence file', `${refs.length} rejected evidence files`)}`,
+      why: one ? findings[0]!.message : `${listNames(refs)} did not match the evidence file format or size limit, so nothing in ${plural(refs.length, 'it', 'them')} was evaluated.`,
+      action: `Generate ${plural(refs.length, 'a new evidence file', 'new evidence files')} in the echolock.evidence/v1 format to replace ${listNames(refs)}.`,
+      limitation: 'ECHOLOCK cannot tell which requirements a rejected evidence file was meant to cover.',
     },
   ];
 }
@@ -380,7 +389,7 @@ function duplicateCopies(ctx: Context): Recommendation[] {
       tests: g.tests,
       title: `Do not count ${plural(copies.length, 'the copy', 'the copies')} of ${canonical} as extra evidence`,
       why: `${listNames(copies)} ${plural(copies.length, 'is a byte-identical copy', 'are byte-identical copies')} of ${canonical}. Adding copies does not add resilience.`,
-      action: `Keep ${canonical} as the record. To add resilience, attach a manifest from a separate execution.`,
+      action: `Keep ${canonical} as the record. To add resilience, attach an evidence file from a separate execution.`,
       limitation: 'Only byte-identical files are detected as copies. Different files from one execution still count as one origin.',
     };
   });
@@ -403,7 +412,7 @@ function unmappedRequirements(ctx: Context): Recommendation[] {
       tests,
       title: `Check the ${plural(keys.length, 'reference', 'references')} to ${listNames(keys)}`,
       why: `${quoteTests(tests)} ${refer} to ${listNames(keys)}, which ${plural(keys.length, 'is not a verification requirement', 'are not verification requirements')} in this scope or not visible to you.`,
-      action: `Correct the ${plural(keys.length, 'key', 'keys')} in the manifest, or add ${listNames(keys)} to the scope as ${plural(keys.length, 'a verification requirement', 'verification requirements')}.`,
+      action: `Correct the ${plural(keys.length, 'key', 'keys')} in the evidence file, or add ${listNames(keys)} to the scope as ${plural(keys.length, 'a verification requirement', 'verification requirements')}.`,
       limitation: 'ECHOLOCK cannot tell a wrong key from a work item that you do not have permission to see.',
     },
   ];

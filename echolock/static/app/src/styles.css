@@ -74,6 +74,7 @@ input[aria-invalid='true'] { border-color: var(--red); }
 .scope label.grow { flex: 1 1 340px; }
 .scope .primary { min-height: 36px; min-width: 112px; }
 .scope .fine { flex-basis: 100%; }
+.scope-note { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; } .scope-note button { font-size: 12px; min-height: 24px; padding: 0 8px; }
 
 .notice { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--line); margin-bottom: 12px; background: var(--sunken); }
 .notice-body { color: var(--ink-2); }

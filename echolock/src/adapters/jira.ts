@@ -79,6 +79,11 @@ function mapStatus(status: number): FetchStatus {
   return 'server_error';
 }
 
+/** The Forge proxy failed before Jira answered. Handled like the same HTTP error from Jira: bounded retry, then reported. */
+function failedResponse(status: number): JiraResponse {
+  return { status: status >= 400 && status <= 599 ? status : 502, headers: { get: () => null }, json: async () => null, arrayBuffer: async () => new ArrayBuffer(0) };
+}
+
 export interface Clock {
   now(): number;
   sleep(ms: number): Promise<void>;
@@ -117,7 +122,9 @@ export class Collector {
         res = await withTimeout(fn(), Math.min(this.budget.requestTimeoutMs, remaining));
       } catch (e) {
         if (e instanceof TimeoutError) return { ok: false, status: 'timeout', detail: 'request timed out' };
-        throw e; // e.g. Forge consent / auth errors must surface to the resolver, not be hidden
+        // Anything but a proxy failure must surface to the resolver, above all the Forge consent error.
+        if ((e as Error | null)?.name !== 'PROXY_ERR') throw e;
+        res = failedResponse(Number((e as { status?: unknown }).status));
       }
       if (res.status >= 200 && res.status < 300) return { ok: true, value: res };
       const status = mapStatus(res.status);
