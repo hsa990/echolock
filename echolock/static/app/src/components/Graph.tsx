@@ -44,7 +44,7 @@ export function Graph({ topology, complete, view, selected, onSelect, onWithdraw
   const [ref, width] = useWidth();
   const [zoom, setZoom] = useState(1);
   const colWidth = width >= 900 ? 240 : 204;
-  const canvasW = Math.max(width - 2, colWidth * 3 + 150);
+  const canvasW = Math.max(width - 2, colWidth * 3 + 96);
   const layout = useMemo(() => layoutTopology(topology, { ...SIZES, width: canvasW, gap: GAP, colWidth }), [topology, canvasW, colWidth]);
   const fit = width > 0 ? Math.min(1, (width - 2) / canvasW, 620 / layout.height) : 1;
   // Start readable and let the workspace scroll. "Fit" shrinks further, on request.

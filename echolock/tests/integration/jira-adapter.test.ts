@@ -178,6 +178,41 @@ describe('adapter + resolver against a fake Jira', () => {
     await expect(handlerFor(jira)({ payload: { targetRevision: null }, context: ctx() })).rejects.toThrow('NEEDS_AUTHENTICATION_ERR');
     expect(jira.calls.filter((c) => c.op === 'attachment').length).toBeLessThan(15);
   });
+  // Jira and browsers insert text before the extension when a second file has the same name. Skipping such a file
+  // silently could hide a recorded failure behind a scan marked complete.
+  it.each(['payments.echolock (3f2c9a10-7d1e-4b7e-9a55-0c1d2e3f4a5b).json', 'payments.echolock (1).json', 'payments.echolock-2.json', 'payments.echolock copy.json', 'PAYMENTS.ECHOLOCK.JSON'])('a renamed second file is read, not skipped: %s', async (filename) => {
+    const bytes = (exec: string, result: 'passed' | 'failed') => new TextEncoder().encode(JSON.stringify(buildManifest({ manifestId: exec, exec, rev: 'A', records: [['auth.session', result, ['PAY-1']]] }, { issue: 'PAY-10', id: '1' })));
+    const jira = new FakeJira([
+      { key: 'PAY-1', labels: ['echolock-requirement'] },
+      { key: 'PAY-10', attachments: [{ id: '1', filename: 'payments.echolock.json', bytes: bytes('run-1', 'passed') }, { id: '2', filename, bytes: bytes('run-2', 'failed') }] },
+    ]);
+    const r = await handlerFor(jira)({ payload: { targetRevision: REV.A }, context: ctx() });
+    if (!r.ok) throw new Error('fail');
+    expect(Object.values(r.view.artifacts).map((a) => a.filename)).toEqual(['payments.echolock.json', filename]);
+    expect(r.analysis.scan).toMatchObject({ complete: true, manifestsParsed: 2, manifestsRejected: 0 });
+    // One run passed and one failed at the same revision: a conflict, never PASS.
+    expect(r.analysis.baseline.requirements[0]!.status).toBe('UNKNOWN');
+  });
+  it('other JSON attachments are not treated as evidence', async () => {
+    const names = ['report.json', 'echolock.json', 'my-echolock.json', 'a.echolocked.json', 'a.echolock.json.txt', 'a.echolock.b.json'];
+    const jira = new FakeJira([...reqIssues(), { key: 'PAY-10', attachments: names.map((filename, i) => ({ id: String(i + 1), filename, bytes: new Uint8Array(1) })) }]);
+    const r = await handlerFor(jira)({ payload: { targetRevision: null }, context: ctx() });
+    if (!r.ok) throw new Error('fail');
+    expect(r.view.artifacts).toEqual({});
+  });
+  it('a Forge proxy error is retried, then reported for that attachment only', async () => {
+    const { issues, target } = projectFrom('B');
+    const [first, second] = issues.flatMap((i) => i.attachments ?? []).map((a) => a.id);
+    const jira = new FakeJira(issues);
+    jira.failures.set(`att:${first}`, ['throw-proxy']);
+    jira.failures.set(`att:${second}`, ['throw-proxy', 'throw-proxy', 'throw-proxy', 'throw-proxy']);
+    const r = await handlerFor(jira)({ payload: { targetRevision: target }, context: ctx() });
+    if (!r.ok) throw new Error(JSON.stringify(r));
+    expect(r.analysis.scan.complete).toBe(false);
+    expect(r.analysis.scan.problems).toHaveLength(1);
+    expect(r.analysis.scan.problems[0]).toMatchObject({ kind: 'attachment', status: 'server_error' });
+    expect(r.analysis.scan.problems[0]!.ref.endsWith(`/${second}`)).toBe(true);
+  });
   it('a body that never arrives or breaks midway is reported for that attachment only', async () => {
     const { issues, target } = projectFrom('B');
     const [hang, broken] = issues.flatMap((i) => i.attachments ?? []).map((a) => a.id);

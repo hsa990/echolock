@@ -9,9 +9,18 @@ const GLYPH: Record<Status, ReactNode> = {
 };
 const WORD: Record<Status, string> = { PASS: 'Supported', FAIL: 'Not supported', UNKNOWN: 'Unknown' };
 
-/** Moves focus after React has replaced the focused control. Does not scroll. */
+/** Moves focus after React has replaced the focused control. Does not scroll the page, only a tab strip that hides the tab. */
 export function focusSoon(selector: string) {
-  requestAnimationFrame(() => document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>(selector);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const strip = el.closest<HTMLElement>('[role="tablist"]');
+    if (!strip) return;
+    const [box, tab] = [strip.getBoundingClientRect(), el.getBoundingClientRect()];
+    if (tab.left < box.left) strip.scrollLeft -= box.left - tab.left;
+    else if (tab.right > box.right) strip.scrollLeft += tab.right - box.right;
+  });
 }
 
 /** Shape, word and color all carry the status. */

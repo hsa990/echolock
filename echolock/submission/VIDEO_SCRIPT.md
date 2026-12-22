@@ -14,12 +14,19 @@ experiment in the first three minutes. Speak the lines in the right column; do w
 | 1:50 | Keep ECHOLOCK open. In a second browser tab, attach `run-all-2.echolock.json` to the evidence item, then return | "The fix isn't a new checklist. It's a second, separate run. I attach its evidence to the same release." |
 | 2:15 | Reassess; "resilience 0% → 100%" | "Same coverage. Now either run can be lost and every requirement still stands." |
 | 2:40 | Click **Sample data** (opens Payments 2.4 at 0%), then **Compare releases**, then choose Payments 2.6 | "These are the built-in samples, from real runs of a demo service. Two releases with the same coverage, and not the same risk." |
-| 3:05 | Still in Sample data: **Stress lab**, set Release to Payments 2.7-rc, withdraw its execution | "It can't be gamed by removing bad news. This release has a failing test. Withdraw the run that recorded it, and the failure stays." |
+| 3:05 | Still in Sample data: **Stress lab**, set Release to Payments 2.7-rc, withdraw its execution | "Withdrawing a run can't hide bad news. This release has a failing test. Withdraw the run that recorded it, and the failure stays." |
 | 3:30 | Findings tab | "Each finding names the requirement, the tests and the next step. No AI scores anything. The same input always gives the same answer." |
-| 3:50 | Evidence tab, then Setup tab | "It shows what it read and what it couldn't. If something is missing, it withholds the number instead of guessing. Setup shows the file format, so teams can bring their own results." |
+| 3:50 | Evidence tab, then Setup tab | "It shows what it read and what it couldn't. If Jira won't return something, it withholds the number. If a file is rejected, it says so. Setup shows the file format, so teams can bring their own results." |
 | 4:10 | README architecture diagram | "One read-only permission. No storage, no external calls. Everything runs on Forge." |
 | 4:20 | Click **Jira data**, Analyze, end on the readout | "It doesn't prove software is safe. It shows how much of your proof you can afford to lose. ECHOLOCK. Stress-test your proof before you ship." |
 
-Before recording: move the work items in Payments 2.4 to Done by hand. Get `run-all-1` and `run-all-2` from **Setup >
-Prepare files** (Two full executions) with this project's own keys, or use the seeder and its `--add-evidence` option. Use a clean browser profile, 125% zoom, English Jira, no personal data visible. Attach only the first
-run to Payments 2.4 so that the 0% → 100% change happens live. Check the figures against the screen, not this script.
+## Before recording
+
+The demo site is ready: in the Payments project, release Payments 2.4 has its work items Done and only `run-all-1`
+attached, to PAY-20.
+
+1. In **Setup**, enter PAY-17, PAY-18 and PAY-19 in that order, set **Evidence set** to **Two full executions (2 files)** and choose
+   **Prepare files**. Download `run-all-2.echolock.json`. This is the file you attach to PAY-20 at 1:50.
+2. For another take, delete `run-all-2.echolock.json` from PAY-20 and reload ECHOLOCK.
+3. Use a clean browser profile, 125% zoom and English Jira, with no personal data visible.
+4. Check the figures against the screen, not this script.

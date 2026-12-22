@@ -22,9 +22,10 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 |---|---|
 | Phase 0 validation | Complete. Verdict **REWORK (conditional)**: `echolock/validation/DECISION.md` |
 | Policy | `fail-dominant/v2`, specified in `echolock/validation/TEST_PLAN.md` §2 |
-| Tests | 491 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
+| Tests | 502 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
 | Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
-| Live Forge validation | **BLOCKED** until `npx forge login`. Not deployed, not installed, never run against real Jira |
+| Live Forge validation | Installed on one Jira Cloud site (**development**, 2.7.0). All 12 live checks passed on 22 Dec 2026: `echolock/validation/LIVE_VALIDATION.md`, which also lists what was not covered |
+| Production | Deployed on 22 Dec 2026 from commit `86acfe2` as production version 2.0.0 (the same code as development 2.7.0). Not installed on any site or tested there. No sharing link yet |
 | Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |
 
 ## Repository layout
@@ -68,7 +69,7 @@ There is no linter configured yet. `npm run typecheck` is the static check CI ru
 ## Responsibilities
 
 Since 22 December 2026 the project runs in **solo mode**: **Hisham Albaiti** (`hsa990`) owns every path, decision and
-deliverable. Nothing waits for another person's work or approval. Riyadh Barnawi (`it3x`) keeps repository access, and
+deliverable. Nothing waits for another person's work or approval. `it3x` keeps repository access, and
 any contribution from them is preserved and credited.
 
 Changes still go through a branch and a pull request with passing CI.

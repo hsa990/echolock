@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Analysis, WithdrawalResult } from '../../../../src/engine/types';
 import type { ScanView } from '../../../../src/contracts';
 import type { Recommendation, Topology } from '../../../../src/presentation/types';
-import { describeTransition } from '../../../../src/presentation';
+import { cmpKey, describeTransition } from '../../../../src/presentation';
 import { coverageReading, headline, plural, resilienceReading, shortExec, shortOrigin, shortSha, type Reading } from '../format';
 import { Graph } from './Graph';
 import { Empty, focusSoon, IssueLink, IssueList, Notice, StatusMark } from './ui';
@@ -27,6 +27,8 @@ export function Readout({ a, name, sim }: { a: Analysis; name: string; sim: With
   const left = sim ? sim.after.filter((r) => r.status === 'PASS').length : 0;
   const total = a.baseline.counts.total;
   const provenance = a.findings.filter((f) => ['PROVENANCE_CONFLICT', 'UNRESOLVED_PROVENANCE', 'AUTHENTICATION_CLAIM_UNVERIFIED', 'CONTRADICTORY_METADATA'].includes(f.code)).length;
+  // Rejected files are not evidence under the policy, but a file nobody could read must not hide behind "Complete".
+  const rejected = new Set(a.findings.filter((f) => f.code === 'INVALID_MANIFEST').map((f) => f.target)).size;
   return (
     <section className="readout" aria-label="Evidence health">
       <p className="headline">
@@ -45,7 +47,7 @@ export function Readout({ a, name, sim }: { a: Analysis; name: string; sim: With
         <div><dt>Release</dt><dd>{name}</dd></div>
         <div><dt>Worst withdrawal</dt><dd>{max ? `Loses ${max.count} of ${max.denominator}` : 'N/A'}</dd></div>
         <div><dt>Executions</dt><dd>{a.origins.length}{a.origins.length > 0 && <span> ({critical} critical{a.scan.complete ? '' : ' so far'})</span>}</dd></div>
-        <div><dt>Scan</dt><dd className={a.scan.complete ? '' : 'warn'}>{a.scan.complete ? 'Complete' : 'Incomplete'}</dd></div>
+        <div><dt>Scan</dt><dd className={a.scan.complete && !rejected ? '' : 'warn'}>{a.scan.complete ? 'Complete' : 'Incomplete'}{rejected > 0 && `, ${plural(rejected, 'file')} rejected`}</dd></div>
         <div><dt>Provenance</dt><dd className={provenance ? 'warn' : ''}>{provenance ? plural(provenance, 'warning') : 'Declared, not verified'}</dd></div>
         <div><dt>Target revision</dt><dd className="mono" title={a.targetRevision ?? undefined}>{shortSha(a.targetRevision)}</dd></div>
       </dl>
@@ -102,7 +104,7 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
               <dt>Execution id</dt><dd className="mono wrap">{origin.executionId}</dd>
               <dt>Producer</dt><dd className="mono wrap">{origin.namespace}</dd>
               <dt>Type</dt><dd>{origin.originType}</dd>
-              <dt>Artifacts</dt><dd>{origin.attachments.map((r) => <div key={r}><span className="mono wrap">{view.artifacts[r]?.filename ?? r}</span></div>)}</dd>
+              <dt>Evidence files</dt><dd>{origin.attachments.map((r) => <div key={r}><span className="mono wrap">{view.artifacts[r]?.filename ?? r}</span></div>)}</dd>
               <dt>Supports</dt><dd>{origin.supports.length ? <IssueList keys={origin.supports} live={live} /> : 'No supported requirement'}</dd>
             </dl>
             <p className={origin.blast.count ? 'callout bad' : 'callout'}>
@@ -148,7 +150,7 @@ function Inspector({ a, view, live, topology, next, selected, onSelect, onWithdr
   return (
     <aside className="inspector" aria-label="Executions by impact">
       <header><h3 tabIndex={-1}>Which execution matters most?</h3></header>
-      <p>Withdraw one to see which requirements lose support.</p>
+      {ranked.length > 0 && <p>Withdraw one to see which requirements lose support.</p>}
       {ranked.length === 0 ? <p className="callout">{a.scan.complete ? 'No recorded execution can be withdrawn. Evidence without a producer and execution id cannot support a requirement.' : 'No execution was read. The scan is incomplete, so some may exist that ECHOLOCK could not see.'}</p> : (
         <ol className="ranked">
           {ranked.map((w) => {
@@ -194,7 +196,7 @@ function BeforeAfter({ a, view, live, sim, onSelect }: { a: Analysis; view: Scan
         <table>
           <thead><tr><th scope="col">Requirement</th><th scope="col">{sim ? 'Before' : 'Status'}</th>{sim && <th scope="col">After</th>}<th scope="col">{sim ? 'Why' : 'Supported by'}</th></tr></thead>
           <tbody>
-            {a.baseline.requirements.map((r) => {
+            {[...a.baseline.requirements].sort((x, y) => cmpKey(x.key, y.key)).map((r) => {
               const s = after.get(r.key);
               const changed = !!s && s.status !== r.status;
               return (

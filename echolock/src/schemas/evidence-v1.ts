@@ -116,5 +116,8 @@ export type EvidenceManifestV1 = z.infer<typeof EvidenceManifestV1>;
 export type EvidenceRecordV1 = z.infer<typeof EvidenceRecordV1>;
 export type TestResult = z.infer<typeof TestResult>;
 
-/** Attachments are only treated as manifests when named like this. */
-export const MANIFEST_FILENAME_RE = /\.echolock\.json$/i;
+/**
+ * Attachments are only treated as manifests when named like this. Text may follow ".echolock" after a space, "(", "-"
+ * or "_", because Jira and browsers rename a second file with the same name to "run.echolock (1).json".
+ */
+export const MANIFEST_FILENAME_RE = /\.echolock(?:[ (_-][^.]*)?\.json$/i;

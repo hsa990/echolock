@@ -1,5 +1,6 @@
 /** Deterministic three-column layout: HTML nodes positioned in px, edges as SVG cubic beziers. No DOM, no randomness. */
 import { cmp } from '../engine/analyze';
+import { cmpKey } from './topology';
 import type { Topology, TopologyEdge } from './types';
 
 export interface LayoutOptions {
@@ -53,7 +54,7 @@ export function layoutTopology(topology: Topology, options: LayoutOptions): Layo
     pushTo(incoming, e.to, e);
   }
 
-  const requirements = [...topology.requirements].sort((a, b) => cmp(a.key, b.key)).map((n) => n.id);
+  const requirements = [...topology.requirements].sort((a, b) => cmpKey(a.key, b.key)).map((n) => n.id);
   const evidence = byBarycentre(topology.evidence.map((n) => n.id), outgoing, requirements);
   const origins = byBarycentre(topology.origins.map((n) => n.id), outgoing, evidence);
 

@@ -13,9 +13,11 @@
 | Bounded work | At most 200 attachments, 1000 requirements, 240 Jira requests and 18 seconds per scan. Reaching a limit marks the scan incomplete |
 | No AI in the result | Statuses, scores and recommendations are computed by code and are the same for the same input |
 
-**Dependencies.** On 22 December 2026 `npm audit --omit=dev` lists 15 advisories (10 high, 5 moderate), all in packages
-pulled in by the Forge SDK. None of the flagged packages is in the built Custom UI bundle. ECHOLOCK's own code does not
-call them or pass them attachment content. They stay open until Atlassian updates the SDK.
+**Dependencies.** On 22 December 2026 `npm audit --omit=dev` lists 15 advisories (10 high, 5 moderate). All come from
+`css-what`, `glob`, `minimatch`, `parse5` and `prosemirror-view`, which `@forge/bridge` and other Atlassian packages bring in.
+`@forge/bridge` itself is listed for that reason and is part of the Custom UI. The five packages at the source are not in the
+built Custom UI bundle, and ECHOLOCK does not call them. A sixteenth advisory, in the `zod` validator that checks evidence
+files, was fixed by moving to version 4.6.7. Run the command again for the current list.
 
 The full analysis is in [../validation/THREAT_MODEL.md](../validation/THREAT_MODEL.md).
 
@@ -30,4 +32,9 @@ The full analysis is in [../validation/THREAT_MODEL.md](../validation/THREAT_MOD
 - **The target revision is declared** in the release description or typed in. It is not checked against a repository.
 - **Whole-project scope** ignores Fix version and can be too large for one scan.
 - **No history.** The activity list lasts for one page visit and is not an audit log.
+- **Live testing so far** used one site and one administrator. A second user, a second site and Jira's dark theme have not
+  been tried live. See [LIVE_VALIDATION.md](../validation/LIVE_VALIDATION.md).
+- **Jira search can lag.** Evidence and requirements are found through Jira search, which can take from seconds to a few
+  minutes to show a new or edited work item. A scan in that time can miss it and still say Complete. Reassess after a moment.
+- **Deleted evidence leaves no trace.** ECHOLOCK stores nothing, so it cannot tell that a file was removed since the last scan.
 - **Demo evidence** comes from a controlled test environment. No customer data and no real-world accuracy claim.

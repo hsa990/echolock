@@ -9,6 +9,15 @@ export const requirementId = (key: string): string => `req:${key}`;
 
 export const uniqSorted = (xs: Iterable<string>): string[] => [...new Set(xs)].sort(cmp);
 
+/** Orders work item keys the way Jira does, so PAY-9 comes before PAY-10. Display only: the engine keeps its own order. */
+export function cmpKey(a: string, b: string): number {
+  const x = /^(.+)-(\d+)$/.exec(a);
+  const y = /^(.+)-(\d+)$/.exec(b);
+  if (!x || !y) return x ? -1 : y ? 1 : cmp(a, b);
+  return x[1] === y[1] ? Number(x[2]) - Number(y[2]) || cmp(a, b) : cmp(x[1]!, y[1]!);
+}
+export const uniqKeys = (xs: Iterable<string>): string[] => [...new Set(xs)].sort(cmpKey);
+
 /** The engine's own result for this withdrawal, or null when the origin is not part of the analysis. */
 export function withdrawalOf(analysis: Analysis, originKey: string | null): WithdrawalResult | null {
   return originKey === null ? null : (analysis.withdrawals.find((w) => w.originKey === originKey) ?? null);
@@ -25,7 +34,7 @@ export function toneOf(state: UnitState): EvidenceTone {
 function buildEvidence(units: readonly EvidenceUnit[], inScope: ReadonlySet<string>, withdrawn: string | null): EvidenceNode[] {
   const nodes = new Map<string, EvidenceNode>();
   for (const u of units) {
-    const requirements = uniqSorted(u.requirements.filter((k) => inScope.has(k)));
+    const requirements = uniqKeys(u.requirements.filter((k) => inScope.has(k)));
     const reason = u.state.kind === 'usable' ? null : u.state.reason;
     const id = `evidence:${JSON.stringify([u.originKeys, requirements, u.sources, u.state.kind, reason])}`;
     const existing = nodes.get(id);
@@ -109,7 +118,7 @@ function buildRequirements(analysis: Analysis, withdrawal: WithdrawalResult | nu
         supportingOrigins: [...shown.supportingOrigins],
       };
     })
-    .sort((a, b) => cmp(a.key, b.key));
+    .sort((a, b) => cmpKey(a.key, b.key));
 }
 
 export function buildTopology(analysis: Analysis, withdrawnOrigin: string | null): Topology {

@@ -5,9 +5,9 @@
 **Category:** Apps for Software Teams
 **Bonus prizes:** none selected
 **Atlassian app:** Jira, built on Forge
-**Installation link:** [TO ADD after the production deploy and a test install]
+**Installation link:** [TO ADD after the sharing link is created and tested]
 **Video:** [TO ADD: public YouTube link]
-**App ID:** [TO ADD from manifest.yml]
+**App ID:** `6b4d57a0-238a-4a71-96a2-30446be0fe0e`
 
 ## The problem
 
@@ -39,7 +39,8 @@ ask "how do you know?"
 Forge Custom UI (React) with a Forge resolver on Node 24. All Jira access is `asUser()` with one scope,
 `read:jira-work`. There is no storage, no external egress and no separate backend, so data stays in Atlassian and the
 user's browser. The engine is a pure TypeScript function with a written policy: a test counts only if it passed, at the
-target revision, with a recorded origin. A recorded failure always wins, and withdrawing an execution can never hide it.
+target revision, with a recorded origin. A recorded failure at that revision keeps its
+requirement from passing, and withdrawing an execution can never hide it.
 
 We wrote the expected results for 32 scenarios before the engine. Then evidence from a real demo run with a failing test
 exposed a mistake in our first policy: it let a requirement pass despite the failure. We changed the written policy first,
@@ -49,6 +50,14 @@ corrected the affected expected results and added four scenarios, and changed th
 
 ECHOLOCK is a Forge app (`jira:projectPage`, a resolver function and Custom UI) that works on Jira releases, work items
 and attachments through the Jira REST API.
+
+## What we checked in real Jira
+
+We installed the development build on a Jira Cloud site and ran 12 checks by hand, from reading attachments to reassessing
+a release after attaching a second run. All 12 passed. Status, update time, attachments and history of the 16 work items we compared
+were the same before and after a withdrawal. Testing in Jira also found six problems that our local preview had missed, including
+a scan that said Complete although files had been rejected. We fixed all six. Once, right after a deployment, the sample button
+did not respond to the first click, and we did not find the cause. We used one site and one administrator account.
 
 ## What was hard
 
@@ -74,11 +83,13 @@ Signed evidence, so that origins can be verified and not only declared, and losi
 ## Testing instructions for judges
 
 1. Open the installation link as an admin of a Jira Cloud site and approve `read:jira-work`.
-2. Open a software project and choose **ECHOLOCK**.
-3. **One minute, no setup:** choose **Try it with sample data**, withdraw the execution, restore, then open **Compare
-   releases** and choose Payments 2.6.
-4. **Five minutes, your own Jira data:** open **Setup** and follow the steps. The app writes sample evidence files for
-   your own work item keys. Attach the first and analyze. Keep ECHOLOCK open, attach the second in another browser tab,
-   then return and choose **Reassess**.
+2. Open a software project (a "space" on newer sites) and choose **ECHOLOCK** in the top tabs, or under **More**.
+3. **One minute, no setup:** choose **Try it with sample data** (if nothing happens, choose it again), withdraw the
+   execution, restore, then open **Compare releases** and choose Payments 2.6.
+4. **Five minutes, your own Jira data:** choose **Jira data** at the top, then **Set up a release**, and follow the steps.
+   Step 1 shows the `echolock-revision` line to paste into the release description. Step 3 writes sample evidence files for your
+   own work item keys. Attach only `run-all-1.echolock.json`, choose your release and choose **Analyze**. Keep ECHOLOCK open,
+   attach `run-all-2.echolock.json` in another browser tab, then return and choose **Reassess**. Jira search can take a
+   moment to show new items.
 
 No account with us, no credentials and no external service are needed.
