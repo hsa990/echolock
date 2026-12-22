@@ -1,4 +1,7 @@
-# Devpost entry (draft; do not submit without Hisham's confirmation)
+# Devpost entry (submitted on 22 December 2026)
+
+Public page: https://devpost.com/software/echolock-evidence-resilience-for-jira. On Devpost the name is "ECHOLOCK - Evidence Resilience for Jira", with a longer tagline.
+The entry can be edited until the deadline.
 
 **Name:** ECHOLOCK
 **Tagline:** Stress-test your proof before you ship.
@@ -6,7 +9,7 @@
 **Bonus prizes:** none selected
 **Atlassian app:** Jira, built on Forge
 **Installation link:** [Install ECHOLOCK in Jira](https://developer.atlassian.com/console/install/6b4d57a0-238a-4a71-96a2-30446be0fe0e?signature=AYABeKNEcxpGUrPaugDGy5mt43IAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJ4D5cn2785LobvoUq19kpz%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIElvekY44EcpSUpi2UkZprLqVQFqVW7V1dtKcMKecYtrMoDxp5fPed%2F%2F0hJSEZPEAmmIz9l1Oi1gHwnyS2JQNOJcM%3D&product=jira)
-**Video:** [TO ADD: public YouTube link]
+**Video:** https://www.youtube.com/watch?v=oyKPt8Qv9d0
 **App ID:** `6b4d57a0-238a-4a71-96a2-30446be0fe0e`
 
 ## The problem
@@ -55,8 +58,8 @@ and attachments through the Jira REST API.
 
 We installed the development build on a Jira Cloud site and ran 12 checks by hand, from reading attachments to reassessing
 a release after attaching a second run. All 12 passed. Status, update time, attachments and history of the 16 work items we compared
-were the same before and after a withdrawal. Testing in Jira also found six problems that our local preview had missed, including
-a scan that said Complete although files had been rejected. We fixed all six. Once, right after a deployment, the sample button
+were the same before and after a withdrawal. Testing in Jira also found seven problems that our local preview had missed, including
+a scan that said Complete although files had been rejected. We fixed all seven. Once, right after a deployment, the sample button
 did not respond to the first click, and we did not find the cause. We then installed the production
 version from the installation link on a second, empty site and followed our own guide there. Resilience went from 0% to 100%
 after the second run was attached. Both sites are ours, and we used one administrator account.
