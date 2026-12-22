@@ -51,6 +51,22 @@ after new evidence was attached.
 | **Refresh releases** picks up a changed release description | PASS on 2.7.0 |
 | Small release scan under 15 s | PASS: 5 Jira requests, 927 ms collecting |
 
+## Production
+
+Production version 2.0.0 is the same code as development 2.7.0. We installed it on the same site with `forge install`, not from
+the sharing link, and ran these checks by hand on 22 December 2026.
+
+| Check | Result |
+|---|---|
+| The page opens and lists the releases | PASS |
+| Sample data opens on the first click | PASS |
+| Payments 2.4: 100% coverage, 0% resilience | PASS |
+| Withdraw takes 2.4 from 3/3 to 0/3, and restore brings it back | PASS |
+| Comparison of 2.4 with 2.6: 0% and 100% resilience | PASS |
+| Setup prepares the sample files | PASS |
+| Payments 2.7-rc: 66.7% coverage, the failing requirement shows FAIL | PASS |
+| All 20 work items unchanged afterwards | PASS |
+
 ## Defects found live and fixed
 
 | Defect | Fix |
@@ -84,8 +100,7 @@ reproduce the failure reliably and did not find the cause.
 | A second user with fewer permissions | NOT RUN live. Covered against a fake Jira only |
 | A second site, and isolation between two live sites | NOT RUN |
 | First-time consent prompt for a new user | NOT RUN |
-| The production version (2.0.0, the same code as development 2.7.0) | NOT RUN: deployed, but not installed on any site |
-| Installation from a sharing link | BLOCKED: needs the link |
+| Installation from the sharing link | BLOCKED on our site: the install page opens, but Atlassian does not allow it where the development version is already installed. It needs a different site |
 | Real 403, 429 and timeout responses from Jira | NOT RUN live. Covered against a fake Jira only |
 | A live scan with more than one page of results | NOT RUN |
 | Dark theme inside Jira | NOT RUN |
