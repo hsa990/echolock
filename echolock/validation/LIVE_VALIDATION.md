@@ -129,5 +129,6 @@ reproduce the failure reliably and did not find the cause.
 | A live scan with more than one page of results | NOT RUN |
 | Dark theme inside Jira | NOT RUN |
 | Opening a work item link from the app | BLOCKED: the test browser does not allow pop-ups |
-| The Download and Copy buttons in Setup | NOT RUN |
+| The Download button in Setup (production) | PASS on 22 December 2026 for `run-all-2.echolock.json`: downloaded, attached in Jira and read by Reassess, while recording the video |
+| The Copy buttons in Setup | NOT RUN |
 | The release list refreshing by itself when the user returns to the browser tab | NOT CONFIRMED: the test browser does not report tab changes to the page. The **Refresh releases** button was tested |
