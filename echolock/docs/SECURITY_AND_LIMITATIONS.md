@@ -32,8 +32,8 @@ The full analysis is in [../validation/THREAT_MODEL.md](../validation/THREAT_MOD
 - **The target revision is declared** in the release description or typed in. It is not checked against a repository.
 - **Whole-project scope** ignores Fix version and can be too large for one scan.
 - **No history.** The activity list lasts for one page visit and is not an audit log.
-- **Live testing so far** used one site and one administrator. A second user, a second site and Jira's dark theme have not
-  been tried live. See [LIVE_VALIDATION.md](../validation/LIVE_VALIDATION.md).
+- **Live testing so far** used two sites that we own and one administrator. A second user, an outside organization and
+  Jira's dark theme have not been tried live. See [LIVE_VALIDATION.md](../validation/LIVE_VALIDATION.md).
 - **Jira search can lag.** Evidence and requirements are found through Jira search, which can take from seconds to a few
   minutes to show a new or edited work item. A scan in that time can miss it and still say Complete. Reassess after a moment.
 - **Deleted evidence leaves no trace.** ECHOLOCK stores nothing, so it cannot tell that a file was removed since the last scan.
