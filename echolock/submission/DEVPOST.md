@@ -5,7 +5,7 @@
 **Category:** Apps for Software Teams
 **Bonus prizes:** none selected
 **Atlassian app:** Jira, built on Forge
-**Installation link:** [TO ADD after the sharing link is created and tested]
+**Installation link:** [TO ADD: the link is tested and kept outside this public repository]
 **Video:** [TO ADD: public YouTube link]
 **App ID:** `6b4d57a0-238a-4a71-96a2-30446be0fe0e`
 
@@ -57,7 +57,9 @@ We installed the development build on a Jira Cloud site and ran 12 checks by han
 a release after attaching a second run. All 12 passed. Status, update time, attachments and history of the 16 work items we compared
 were the same before and after a withdrawal. Testing in Jira also found six problems that our local preview had missed, including
 a scan that said Complete although files had been rejected. We fixed all six. Once, right after a deployment, the sample button
-did not respond to the first click, and we did not find the cause. We used one site and one administrator account.
+did not respond to the first click, and we did not find the cause. We then installed the production
+version from the installation link on a second, empty site and followed our own guide there. Resilience went from 0% to 100%
+after the second run was attached. Both sites are ours, and we used one administrator account.
 
 ## What was hard
 
@@ -87,6 +89,7 @@ Signed evidence, so that origins can be verified and not only declared, and losi
 3. **One minute, no setup:** choose **Try it with sample data** (if nothing happens, choose it again), withdraw the
    execution, restore, then open **Compare releases** and choose Payments 2.6.
 4. **Five minutes, your own Jira data:** choose **Jira data** at the top, then **Set up a release**, and follow the steps.
+   If the project has no **Releases** tab, choose **+** at the end of the tabs, then **Releases** and **Add to navigation**.
    Step 1 shows the `echolock-revision` line to paste into the release description. Step 3 writes sample evidence files for your
    own work item keys. Attach only `run-all-1.echolock.json`, choose your release and choose **Analyze**. Keep ECHOLOCK open,
    attach `run-all-2.echolock.json` in another browser tab, then return and choose **Reassess**. Jira search can take a
