@@ -27,14 +27,14 @@ customer or production data, and it does not come from your Jira project.
 
 ### Create the release and requirements
 
-1. In your project, open **Releases** and create a version named `Payments 2.4` with this description:
+1. In your project, open **Releases**. A new Kanban space does not show it: choose **+** at the end of the tabs, then
+   **Releases** and **Add to navigation**. Create a release named `Payments 2.4` with this description:
 
    ```
    echolock-revision: 803c8743c1d676dba88a1e843a85dad93e8dcca5
    ```
 
-   This is the commit the sample evidence was recorded for. If **Releases** is missing, turn it on in the project's
-   feature settings.
+   This is the commit the sample evidence was recorded for.
 2. Create three work items:
    - `Authentication and session validation`
    - `Payment input validation`

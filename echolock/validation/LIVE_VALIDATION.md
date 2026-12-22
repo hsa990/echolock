@@ -67,6 +67,30 @@ the sharing link, and ran these checks by hand on 22 December 2026.
 | Payments 2.7-rc: 66.7% coverage, the failing requirement shows FAIL | PASS |
 | All 20 work items unchanged afterwards | PASS |
 
+### Installed from the sharing link on a second site
+
+On 22 December 2026 we created a new, empty Jira Cloud site and installed production 2.0.0 there from the sharing link. The
+site belongs to the same organization and the same administrator as the first one, so this is not a test by an independent
+user. We chose Jira's default Kanban template and followed [GETTING_STARTED.md](../docs/GETTING_STARTED.md).
+
+| Check | Result |
+|---|---|
+| The sharing link installs the app | PASS |
+| ECHOLOCK appears in the tabs of a new space | PASS |
+| Sample data opens on the first click, and withdrawing takes 3/3 to 0/3 | PASS |
+| The new release and its revision are read from Jira | PASS |
+| Setup prepares the two sample files for the new keys | PASS |
+| First run attached: 100% coverage, 0% resilience | PASS |
+| Withdraw takes 3/3 to 0/3, and restore brings it back | PASS |
+| Second run attached, then Reassess: resilience 0% to 100% | PASS |
+| Jira history of the four work items shows only our two attachments | PASS |
+
+We created the release in Jira's own form and the four work items through the Jira REST API. The attached files were built
+with the app's own kit code on our computer, not with the **Download** button.
+
+One problem found: a new Kanban space has no **Releases** tab, so step 1 of Setup cannot be followed until it is added with
+**+** at the end of the tabs. The written guides now say so. The text inside the app does not yet.
+
 ## Defects found live and fixed
 
 | Defect | Fix |
@@ -98,9 +122,9 @@ reproduce the failure reliably and did not find the cause.
 | Item | Status |
 |---|---|
 | A second user with fewer permissions | NOT RUN live. Covered against a fake Jira only |
-| A second site, and isolation between two live sites | NOT RUN |
+| Isolation between two live sites | PARTLY RUN: the second site showed only its own release and work items. We did not try to break the separation |
+| Installation by someone outside our organization | NOT RUN |
 | First-time consent prompt for a new user | NOT RUN |
-| Installation from the sharing link | BLOCKED on our site: the install page opens, but Atlassian does not allow it where the development version is already installed. It needs a different site |
 | Real 403, 429 and timeout responses from Jira | NOT RUN live. Covered against a fake Jira only |
 | A live scan with more than one page of results | NOT RUN |
 | Dark theme inside Jira | NOT RUN |
