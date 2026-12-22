@@ -21,6 +21,7 @@ Last updated: 22 December 2026. Publisher: SYNTRA.
   handled as described above. Attachment lists can include uploader names. Forge also gives the app your account id, which
   is used only to check that you are signed in.
 
-**Contact:** [TO ADD: support contact chosen by the publisher]
+**Contact:** open an issue at https://github.com/hsa990/echolock/issues. Issues are public, so do not include Jira data or
+personal details.
 
 Atlassian processes data under its own terms and privacy policy.

@@ -69,7 +69,7 @@ There is no linter configured yet. `npm run typecheck` is the static check CI ru
 ## Responsibilities
 
 Since 22 December 2026 the project runs in **solo mode**: **Hisham Albaiti** (`hsa990`) owns every path, decision and
-deliverable. Nothing waits for another person's work or approval. Riyadh Barnawi (`it3x`) keeps repository access, and
+deliverable. Nothing waits for another person's work or approval. `it3x` keeps repository access, and
 any contribution from them is preserved and credited.
 
 Changes still go through a branch and a pull request with passing CI.
