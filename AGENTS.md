@@ -8,7 +8,7 @@ This file is the shared context for every person and AI coding agent working in 
 **ECHOLOCK**: *Stress-test your proof before you ship.* It is a read-only Jira app built on Atlassian Forge,
 entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for Software Teams*.
 
-- **Submission deadline:** Tue 22 Dec 2026, 12:00 PT (23:00 Saudi time). [TO CONFIRM against the official Codegeist rules page before submission.]
+- **Submission deadline:** Tue 22 Dec 2026, 12:00 PT (23:00 Saudi time). Checked against the official rules page on 22 Dec 2026.
 - **Flagship feature, Evidence Fault Injection (EFI):** withdraw one recorded evidence origin at a time
   (an origin is a producer namespace plus an execution id). Then deterministically re-evaluate which Jira
   verification requirements lose support. The outputs are a blast radius and an N−1 resilience figure.
@@ -26,6 +26,7 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 | Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
 | Live Forge validation | Installed on one Jira Cloud site (**development**, 2.7.0). All 12 live checks passed on 22 Dec 2026: `echolock/validation/LIVE_VALIDATION.md`, which also lists what was not covered |
 | Production | Deployed on 22 Dec 2026 from commit `86acfe2` as production version 2.0.0 (the same code as development 2.7.0). Installed on our own site with the Forge CLI and checked there. Also installed from the sharing link on a second site of ours, where the judge steps passed. Nobody outside our organization has installed it yet |
+| Demo video | Finished on 22 Dec 2026, recorded on the production app: `echolock/submission/video/README.md`. Not uploaded yet |
 | Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |
 
 ## Repository layout

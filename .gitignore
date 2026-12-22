@@ -8,6 +8,9 @@ dist/
 echolock/static/app/build/
 echolock/demo/evidence-generator/out/
 echolock/static/app/build-preview/
+
+# The finished video is uploaded to YouTube. It is too close to the GitHub file limit to keep here.
+echolock/submission/video/*.mp4
 !.env.example
 
 # Credentials and keys
