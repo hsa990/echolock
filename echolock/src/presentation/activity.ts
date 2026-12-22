@@ -2,7 +2,7 @@
 import { cmp } from '../engine/analyze';
 import type { Analysis, EvidenceUnit, Status, Transition } from '../engine/types';
 import { listNames, lostSupport, quoteTests, shortRevision } from './advice';
-import { uniqSorted, withdrawalOf } from './topology';
+import { cmpKey, uniqSorted, withdrawalOf } from './topology';
 import type { ActivityEvent, Reassessment, Snapshot } from './types';
 
 export type NewActivityEvent = Omit<ActivityEvent, 'seq'>;
@@ -45,7 +45,7 @@ export function transitionsFor(analysis: Analysis, originKey: string): Transitio
 
 function changesBetween(before: ReadonlyMap<string, Status>, after: ReadonlyMap<string, Status>): Transition[] {
   const out: Transition[] = [];
-  for (const key of [...before.keys()].sort(cmp)) {
+  for (const key of [...before.keys()].sort(cmpKey)) {
     const b = before.get(key)!;
     const a = after.get(key);
     if (a !== undefined && a !== b) out.push({ key, before: b, after: a });

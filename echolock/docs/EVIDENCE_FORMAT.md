@@ -141,15 +141,16 @@ jobs:
       - run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=junit.xml
       - name: Write ECHOLOCK evidence
         if: ${{ !cancelled() }}   # failed tests are evidence too
-        run: node tools/junit-to-echolock.mjs junit.xml --out payments.echolock.json
+        run: node tools/junit-to-echolock.mjs junit.xml --out payments-${{ github.run_id }}-${{ github.run_attempt }}.echolock.json
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: echolock-evidence
-          path: payments.echolock.json
+          path: payments-*.echolock.json
 ```
 
-Then download the artifact and attach the `.echolock.json` file to a work item in the release.
+Then download the artifact and attach the `.echolock.json` file to a work item in the release. Give each run its own file
+name, as above. ECHOLOCK also reads copies that Jira or a browser renamed, such as `payments.echolock (1).json`.
 
 - The origin is `ci:github/<owner>/<repo>/<workflow>/<job>#<run id>-<attempt>`. Different jobs, and re-runs, are
   different origins. All legs of a matrix job are one origin.
@@ -162,7 +163,7 @@ Pass the values yourself:
 ```bash
 node tools/junit-to-echolock.mjs report.xml \
   --namespace ci:gitlab/acme/payments/test --execution-id "$CI_JOB_ID" --revision "$CI_COMMIT_SHA" \
-  --origin-type ci-run --environment ci --out payments.echolock.json
+  --origin-type ci-run --environment ci --out "payments-$CI_JOB_ID.echolock.json"
 ```
 
 If the namespace, execution ID or revision is missing, the converter writes `null` and prints a warning. It does not

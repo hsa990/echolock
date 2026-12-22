@@ -9,7 +9,8 @@ You need a Jira Cloud site where you can install apps, and a software project. N
 
 1. Open the installation link: **[TO ADD: link from the Forge distribution page]**
 2. Choose your Jira site and approve the one permission, `read:jira-work`.
-3. Open a project in Jira and choose **ECHOLOCK** in the project navigation. Allow access if Jira asks.
+3. Open a project in Jira (newer sites call it a **space**). Choose **ECHOLOCK** in the tabs at the top. If you do not see
+   it, open **More**. Allow access if Jira asks.
 
 ## 2. Try the sample (one minute)
 
@@ -50,7 +51,7 @@ customer or production data, and it does not come from your Jira project.
 
 ### Find the weak point
 
-1. Reload ECHOLOCK, choose the release `Payments 2.4` and choose **Analyze**. All three requirements are supported and
+1. Return to ECHOLOCK, choose **Jira data**, choose the release `Payments 2.4` and choose **Analyze**. All three requirements are supported and
    resilience is 0%.
 2. Choose **Withdraw** on the execution. All three lose support. This is a simulation; Jira is unchanged.
 3. Choose **Restore baseline**.
@@ -69,9 +70,11 @@ If you left or reloaded the page, choose **Analyze** instead. You see the new fi
 | You see | Check |
 |---|---|
 | No requirements | The label is exactly `echolock-requirement`, and Fix version is set on each work item |
-| Requirements without evidence | The file is attached to a work item with the same Fix version, and its name ends in `.echolock.json` |
+| Requirements without evidence | The file is attached to a work item with the same Fix version, and its name ends in `.echolock.json` (a renamed copy such as `run.echolock (1).json` also works) |
 | Stale evidence | The release description has the revision above, in full |
 | Evidence for a work item outside this scope | The keys entered in Setup are the keys of your three work items |
+| Your release is not in the list | Choose **Refresh releases** under the release field |
+| Something you just added is missing | Jira search can take a moment. Wait, then choose **Reassess** |
 | Incomplete scan | You can view every work item and attachment in the release |
 
 ## What the result means
