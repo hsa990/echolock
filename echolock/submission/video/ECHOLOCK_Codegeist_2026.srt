@@ -1,0 +1,303 @@
+1
+00:00:01,172 --> 00:00:05,425
+This software release has one hundred percent verification coverage.
+
+2
+00:00:05,545 --> 00:00:07,683
+Every requirement appears supported.
+
+3
+00:00:08,207 --> 00:00:13,193
+Yet one unreliable test execution could undermine all of that evidence.
+
+4
+00:00:13,313 --> 00:00:16,941
+Traditional release checks might never reveal this weakness.
+
+5
+00:00:18,753 --> 00:00:20,070
+Meet ECHOLOCK.
+
+6
+00:00:20,190 --> 00:00:22,465
+Stress-test your proof before you ship.
+
+7
+00:00:24,512 --> 00:00:28,107
+Here are the releases of a demo payments service, in Jira.
+
+8
+00:00:28,227 --> 00:00:31,978
+For version 2.4, the work is done and the tests passed.
+
+9
+00:00:32,853 --> 00:00:35,273
+Teams count approvals and passing tests.
+
+10
+00:00:35,393 --> 00:00:38,232
+But a count doesn't show what the proof is standing on.
+
+11
+00:00:38,352 --> 00:00:42,882
+If every result came from one test run, they all stand or fall together.
+
+12
+00:00:43,875 --> 00:00:46,634
+ECHOLOCK opens right inside the project.
+
+13
+00:00:46,754 --> 00:00:49,642
+Its core technique is Evidence Fault Injection.
+
+14
+00:00:49,762 --> 00:00:52,823
+Take away one test run, and see what still stands.
+
+15
+00:00:54,401 --> 00:00:57,239
+We choose Payments 2.4, and analyze.
+
+16
+00:00:57,359 --> 00:01:00,095
+ECHOLOCK reads the release, its requirements,
+
+17
+00:01:00,115 --> 00:01:03,173
+and the attached test evidence, live from Jira.
+
+18
+00:01:05,806 --> 00:01:08,525
+Baseline coverage is one hundred percent.
+
+19
+00:01:08,645 --> 00:01:12,283
+But resilience, the share of supported requirements that would
+
+20
+00:01:12,303 --> 00:01:15,137
+survive losing the worst single run, is zero.
+
+21
+00:01:16,364 --> 00:01:19,243
+ECHOLOCK traces verification requirements back
+
+22
+00:01:19,263 --> 00:01:21,649
+to their recorded evidence origins.
+
+23
+00:01:21,769 --> 00:01:25,431
+Here, all three requirements depend on the same execution.
+
+24
+00:01:26,189 --> 00:01:29,305
+Suppose that run used the wrong configuration.
+
+25
+00:01:29,425 --> 00:01:31,933
+Let's simulate losing trust in that source.
+
+26
+00:01:33,042 --> 00:01:37,002
+In a single action, we reveal which requirements lose support.
+
+27
+00:01:37,122 --> 00:01:38,106
+All three.
+
+28
+00:01:38,226 --> 00:01:39,756
+And each one says why.
+
+29
+00:01:40,865 --> 00:01:43,876
+Nothing in Jira is deleted or modified.
+
+30
+00:01:43,996 --> 00:01:47,744
+This is a deterministic stress test of the evidence model.
+
+31
+00:01:48,971 --> 00:01:52,742
+The solution is not another approval, or another checklist.
+
+32
+00:01:52,862 --> 00:01:55,297
+We restore the baseline, and add evidence
+
+33
+00:01:55,317 --> 00:01:57,473
+from a second recorded execution.
+
+34
+00:01:58,700 --> 00:02:01,459
+For this demo, ECHOLOCK supplies the file,
+
+35
+00:02:01,479 --> 00:02:03,777
+recorded from a real second run.
+
+36
+00:02:03,897 --> 00:02:07,565
+We download it, and attach it to the evidence item in Jira.
+
+37
+00:02:10,432 --> 00:02:12,913
+Then we return, and reassess the release.
+
+38
+00:02:15,547 --> 00:02:18,711
+Resilience goes from zero, to one hundred percent.
+
+39
+00:02:18,831 --> 00:02:22,445
+Coverage remains the same, but the modeled evidence can now
+
+40
+00:02:22,465 --> 00:02:25,417
+withstand the withdrawal of either execution.
+
+41
+00:02:28,050 --> 00:02:31,295
+Separate runs can still share a common cause of failure.
+
+42
+00:02:31,415 --> 00:02:34,165
+ECHOLOCK shows where support is concentrated.
+
+43
+00:02:34,285 --> 00:02:35,996
+It doesn't claim more than that.
+
+44
+00:02:37,809 --> 00:02:39,829
+Put two releases side by side.
+
+45
+00:02:39,949 --> 00:02:41,187
+Same coverage.
+
+46
+00:02:41,307 --> 00:02:42,992
+Very different resilience.
+
+47
+00:02:44,453 --> 00:02:48,449
+Findings name the requirements at risk, and the next step to take.
+
+48
+00:02:50,027 --> 00:02:52,855
+ECHOLOCK also prevents simulated withdrawals
+
+49
+00:02:52,875 --> 00:02:55,321
+from concealing confirmed failures.
+
+50
+00:02:55,440 --> 00:02:58,138
+This release candidate has a failing test.
+
+51
+00:02:58,258 --> 00:03:01,711
+We withdraw the run that recorded it, and the failure stays.
+
+52
+00:03:01,831 --> 00:03:04,237
+Passing evidence can't override it either.
+
+53
+00:03:06,284 --> 00:03:09,211
+ECHOLOCK is a native Atlassian Forge app.
+
+54
+00:03:09,331 --> 00:03:12,479
+A converter turns JUnit reports into evidence
+
+55
+00:03:12,499 --> 00:03:14,932
+files that teams attach to Jira.
+
+56
+00:03:15,052 --> 00:03:18,462
+The resolver reads Jira with the user's own permissions.
+
+57
+00:03:18,582 --> 00:03:21,163
+Evidence is validated and normalized.
+
+58
+00:03:21,283 --> 00:03:24,469
+A deterministic TypeScript engine evaluates every
+
+59
+00:03:24,489 --> 00:03:27,221
+withdrawal, and React shows the result.
+
+60
+00:03:28,096 --> 00:03:29,771
+One read-only permission.
+
+61
+00:03:29,891 --> 00:03:31,394
+No separate backend.
+
+62
+00:03:31,514 --> 00:03:33,324
+No external language model.
+
+63
+00:03:33,444 --> 00:03:36,356
+The same input always gives the same result.
+
+64
+00:03:37,583 --> 00:03:41,027
+Behind it are 502 passing automated tests,
+
+65
+00:03:41,047 --> 00:03:46,340
+36 controlled benchmark scenarios, and 12 live checks in Jira.
+
+66
+00:03:48,270 --> 00:03:53,034
+We built ECHOLOCK for release managers, QA teams, engineering leaders,
+
+67
+00:03:53,054 --> 00:03:57,677
+application security teams, and regulated software organizations.
+
+68
+00:03:58,786 --> 00:04:02,266
+It helps teams identify fragile evidence before relying
+
+69
+00:04:02,286 --> 00:04:04,884
+on it for important release decisions.
+
+70
+00:04:05,004 --> 00:04:08,789
+Instead of collecting more approvals, they can investigate exactly
+
+71
+00:04:08,809 --> 00:04:11,813
+where their verification support is concentrated.
+
+72
+00:04:13,626 --> 00:04:15,600
+Your software has failure tests.
+
+73
+00:04:15,720 --> 00:04:17,989
+Your infrastructure has failure tests.
+
+74
+00:04:18,109 --> 00:04:22,710
+Now, the evidence behind your release decisions can be stress-tested too.
+
+75
+00:04:24,171 --> 00:04:25,194
+ECHOLOCK.
+
+76
+00:04:25,314 --> 00:04:27,580
+Stress-test your proof before you ship.

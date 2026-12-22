@@ -1,5 +1,7 @@
 # Demo video script (target 4:30, hard limit under 5:00)
 
+> First plan, kept for reference. The finished video follows [video/NARRATION_SCRIPT.md](video/NARRATION_SCRIPT.md).
+
 Record the **installed app in Jira**, not the local preview. Public on YouTube. No music you do not own. Put the
 experiment in the first three minutes. Speak the lines in the right column; do what is on the left.
 
