@@ -9,7 +9,7 @@ Steps 1 to 9 are done. Step 10 lasts until judging ends.
    required fields on the Devpost form were filled in, and eligibility was confirmed, on 22 December 2026.
 2. **Privacy notice. Done.** Support contact: https://github.com/hsa990/echolock/issues. Privacy page:
    https://github.com/hsa990/echolock/blob/main/echolock/PRIVACY.md. Both are in the sharing form.
-3. **Production. Done** on 22 December 2026: version 2.0.0, from commit `86acfe2`. To deploy again, from `echolock/`: `npm ci`, `npm test`, `npm run build`, `npx forge lint`, then
+3. **Production. Done** on 22 December 2026: version 2.0.0, from commit `30b8e12`. To deploy again, from `echolock/`: `npm ci`, `npm test`, `npm run build`, `npx forge lint`, then
    `npx forge deploy -e production`.
 4. **Sharing link. Done.** Created on 22 December 2026 and public since the same day. To repeat it, follow "Installation link" in [../docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md).
 5. **Test the link. Done** on 22 December 2026 on a second Jira site that we own. The install and the steps in the guide worked: see
