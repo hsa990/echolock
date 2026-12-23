@@ -25,7 +25,7 @@ entered by team **SYNTRA** in **Atlassian Codegeist 2026**, category *Apps for S
 | Tests | 502 Vitest tests, plus 12 demo `node:test` tests, all passing locally on Node 24 |
 | Product implementation | Built and checked in the local preview: stress lab, release comparison, findings, evidence, activity, setup |
 | Live Forge validation | Installed on one Jira Cloud site (**development**, 2.7.0). All 12 live checks passed on 22 Dec 2026: `echolock/validation/LIVE_VALIDATION.md`, which also lists what was not covered |
-| Production | Deployed on 22 Dec 2026 from commit `86acfe2` as production version 2.0.0 (the same code as development 2.7.0). Installed on our own site with the Forge CLI and checked there. Also installed from the sharing link on a second site of ours, where the judge steps passed. Nobody outside our organization has installed it yet |
+| Production | Deployed on 22 Dec 2026 from commit `30b8e12` as production version 2.0.0 (the same code as development 2.7.0). Installed on our own site with the Forge CLI and checked there. Also installed from the sharing link on a second site of ours, where the judge steps passed. Nobody outside our organization has installed it yet |
 | Demo video | Finished on 22 Dec 2026, recorded on the production app: `echolock/submission/video/README.md`. Public on YouTube: https://www.youtube.com/watch?v=oyKPt8Qv9d0 |
 | Devpost entry | Submitted on 22 Dec 2026, Apps for Software Teams, no bonus prize: https://devpost.com/software/echolock-evidence-resilience-for-jira. It can be edited until the deadline |
 | Execution | Solo: Hisham Albaiti owns every area and deliverable. See "Responsibilities" |

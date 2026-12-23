@@ -27,7 +27,7 @@ by running the live spike (the policy defect is already fixed). Nothing found in
    (README §Live) and record: live scan time (< 15 s target), 403/404 behaviour with a restricted user, the
    `asUser` consent prompt, and a second-site install.
 2. ~~Adopt policy v2 (fail-dominant at the target revision).~~ **[DONE 2026-12-16]** Expectations committed first
-   (`ea4ba17`), then the engine; 268/268 tests pass, withdrawal still monotone.
+   (`58892f8`), then the engine; 268/268 tests pass, withdrawal still monotone.
 3. **State the provenance limit in the product.** "Origins are declared, not verified" in the UI and the pitch, with
    signed-attestation support named as future work. Never claim independence.
 4. **Independent check.** Someone other than the author writes ≥ 10 blind scenarios from `TEST_PLAN.md` §2 and one

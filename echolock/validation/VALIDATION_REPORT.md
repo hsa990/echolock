@@ -37,8 +37,18 @@ unavailable · **NOT RUN** not executed.
 | 11. Reproduction instructions | `../README.md` | Done |
 | 12. Go/no-go decision | `DECISION.md` | Done |
 
-Order of work is visible in git: schema + policy + all 32 fixture expectations were committed (`947f68d`) **before**
-any engine code (`84d8875`).
+Order of work is visible in git: schema + policy + all 32 fixture expectations were committed (`e05fca0`) **before**
+any engine code (`852f4b1`).
+
+The repository history was rewritten on 23 December 2026 to clean up commit messages and drop two local settings files.
+Commit order, authors and dates did not change, but every commit ID did. Recorded evidence was not edited, so it keeps
+the original revision IDs:
+
+| Revision in the evidence | Same commit today |
+|---|---|
+| `49dea1b130f6` | `4852b0fb73c3` |
+| `5e778ba8047b` | `aa2cb37a4bc8` |
+| `803c8743c1d6` | `8265342fda59` |
 
 ## 3. Test results
 
@@ -74,7 +84,7 @@ withdrawal recompute (and so hide) failures fails 3 tests (all reverted).
 | Scenario B: 3/3, worst 1/3, ≈ 66.7 % | PASS | S02 + generated B (66.7) |
 | Scenario C: 3/3, worst 0/3, 100 % | PASS | S03 + generated C |
 | Monotonicity | PASS | 400 random scenarios × every single-origin withdrawal, 200 × random origin sets; 902 withdrawals, 544 transitions exercised (non-vacuous) |
-| ≥ 24 predefined scenarios, expectations first | PASS | 36 scenarios; v1 set committed before the engine, v2 changes committed before the v2 engine change (`ea4ba17`) |
+| ≥ 24 predefined scenarios, expectations first | PASS | 36 scenarios; v1 set committed before the engine, v2 changes committed before the v2 engine change (`58892f8`) |
 
 ### 3.2 Acceptance targets (brief §14)
 
@@ -139,7 +149,7 @@ fixed during withdrawal, so withdrawing the origin that failed cannot hide the f
 (property tests still pass). Spec: `TEST_PLAN.md` §2.3; code: `failureCeilings` in `src/engine/analyze.ts`.
 
 Process: the spec, S29's new expectation, four new scenarios (S33 G-pattern, S34 failure in a withdrawn origin, S35
-unresolved failure, S36 stale failure) and the generated-G expectation were committed first (`ea4ba17`, 18 tests
+unresolved failure, S36 stale failure) and the generated-G expectation were committed first (`58892f8`, 18 tests
 failing against v1), then the engine. Result: generated G now reports PAY-3 **FAIL** with reason
 `FAILING_EVIDENCE` and remediation `FIX_FAILING_TEST`.
 
